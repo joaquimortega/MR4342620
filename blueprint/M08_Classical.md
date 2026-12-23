@@ -9,3 +9,6 @@ Paper: pp. 435–436, quoted from [5] and [3] and not used later. Depends on M06
    So the last sum is `∑(-1)^{i+j}Re(ℓ_iconj ℓ_j) = |∑(-1)^{n-i}ℓ_i(z₀)|² = |T_n(z₀)|²`. Attained by `p = T_n` (real).
 
 Do not import `TauCeti.LinearAlgebra.Lagrange`: it is not compiled in the shared store. For the signs use `Lagrange.eval_basis_not_at_node` and the products, or `Chebyshev.zero_lt_prod_node_sub_node`.
+
+## Implementation notes
+* The alternation of the signs in step 2 is not computed separately: it is the sign lemma of step 4 (`sign_re_ell_nonneg`, `|z| ≥ 1`) applied to the real point `t` with `j = n`.

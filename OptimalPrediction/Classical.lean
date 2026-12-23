@@ -28,6 +28,7 @@ variable {n : ℕ}
 @[expose] noncomputable def chebNodes (n : ℕ) (i : Fin (n + 1)) : ℝ :=
   -Real.cos (i * Real.pi / n)
 
+/-- The extremal points of `T_n` are admissible nodes. -/
 theorem isNodes_chebNodes (hn : 1 ≤ n) : IsNodes (chebNodes n) where
   strictMono i j hij := by
     have hn' : (0 : ℝ) < n := by exact_mod_cast hn
@@ -44,9 +45,11 @@ theorem isNodes_chebNodes (hn : 1 ≤ n) : IsNodes (chebNodes n) where
     have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast (by lia : n ≠ 0)
     simp [chebNodes, mul_div_cancel_left₀ _ hn']
 
+/-- The extremal points of `T_n` lie in `[-1, 1]`, also for `n = 0`. -/
 private theorem chebNodes_mem_Icc (i : Fin (n + 1)) : chebNodes n i ∈ Icc (-1 : ℝ) 1 :=
   ⟨neg_le_neg (Real.cos_le_one _), neg_le.mp (Real.neg_one_le_cos _)⟩
 
+/-- `T_n` takes the values `(-1)^(n - i)` at its extremal points. -/
 private theorem eval_T_chebNodes (hn : 1 ≤ n) (i : Fin (n + 1)) :
     (Chebyshev.T ℂ n).eval (chebNodes n i : ℂ) = (-1) ^ (n - i : ℕ) := by
   have hi : (i : ℕ) ≤ n := Nat.lt_succ_iff.mp i.isLt
@@ -60,14 +63,11 @@ private theorem eval_T_chebNodes (hn : 1 ≤ n) (i : Fin (n + 1)) :
   push_cast
   rfl
 
+/-- `|T_n| ≤ 1` on `[-1, 1]`. -/
 private theorem norm_eval_T_le_one {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     ‖(Chebyshev.T ℂ n).eval (t : ℂ)‖ ≤ 1 := by
   rw [← Chebyshev.complex_ofReal_eval_T, Complex.norm_real]
   exact Chebyshev.abs_eval_T_real_le_one n (abs_le.mpr ht)
-
-private theorem eval_ell (x : Fin (n + 1) → ℝ) (i : Fin (n + 1)) (z : ℂ) :
-    (ell x i).eval z = ∏ j ∈ Finset.univ.erase i, ((x i : ℂ) - x j)⁻¹ * (z - x j) := by
-  simp [ell, Lagrange.basis, Lagrange.basisDivisor, eval_prod]
 
 /-- The sign of `∏_{j ≠ i} (x_i - x_j)` is `(-1)^(n - i)`. -/
 private theorem prod_sub_pos {x : Fin (n + 1) → ℝ} (hx : StrictMono x) (i : Fin (n + 1)) :
@@ -85,6 +85,7 @@ private theorem prod_sub_pos {x : Fin (n + 1) → ℝ} (hx : StrictMono x) (i : 
   · have : j < i := lt_of_le_of_ne (not_lt.mp hij) (Finset.ne_of_mem_erase hj)
     linarith [hx this]
 
+/-- `r² - (a + b) s + a b ≥ 0` for `a, b` in `[-1, 1]`, `r ≥ 1` and `|s| ≤ r`. -/
 private theorem quad_nonneg {a b r s : ℝ} (ha : a ∈ Icc (-1 : ℝ) 1) (hb : b ∈ Icc (-1 : ℝ) 1)
     (hr : 1 ≤ r) (hs : |s| ≤ r) : 0 ≤ r ^ 2 - (a + b) * s + a * b := by
   obtain ⟨hs₁, hs₂⟩ := abs_le.mp hs
@@ -105,7 +106,7 @@ private theorem sign_re_ell_nonneg {x : Fin (n + 1) → ℝ} (hx : StrictMono x)
   set ω : ℂ := ∏ l, (z - x l) with hω
   have hsub : ∀ k, z - x k ≠ 0 := fun k ↦ sub_ne_zero.mpr (hne k)
   have hell : ∀ k, (ell x k).eval z = ω / (W k) / (z - x k) := fun k ↦ by
-    rw [eval_ell, Finset.prod_mul_distrib, Finset.prod_inv_distrib, hω,
+    rw [eval_ell_eq_prod, Finset.prod_mul_distrib, Finset.prod_inv_distrib, hω,
       ← Finset.mul_prod_erase _ _ (Finset.mem_univ k), hW]
     push_cast
     rw [div_right_comm, mul_div_cancel_left₀ _ (hsub k), inv_mul_eq_div]
@@ -139,11 +140,7 @@ private theorem sign_re_ell_nonneg {x : Fin (n + 1) → ℝ} (hx : StrictMono x)
   refine this.trans_eq ?_
   ring
 
-private theorem ofReal_notMem_seg {t : ℝ} (ht : 1 < |t|) : (t : ℂ) ∉ seg := by
-  rintro ⟨s, hs, h⟩
-  rw [Complex.ofReal_inj] at h
-  exact ht.not_ge (h ▸ abs_le.mpr hs)
-
+/-- A real point with `|t| > 1` is not an extremal point of `T_n`. -/
 private theorem ofReal_ne_chebNodes {t : ℝ} (ht : 1 < |t|) (i : Fin (n + 1)) :
     (t : ℂ) ≠ chebNodes n i := by
   rw [Ne, Complex.ofReal_inj]
@@ -160,7 +157,7 @@ private theorem exists_signPoly_eq (hn : 1 ≤ n) {t : ℝ} (ht : 1 < |t|) :
   set r : Fin (n + 1) → ℝ :=
     fun i ↦ ∏ j ∈ Finset.univ.erase i, (x i - x j)⁻¹ * (t - x j) with hr
   have hell : ∀ i, (ell x i).eval (t : ℂ) = r i := fun i ↦ by
-    rw [eval_ell, hr]
+    rw [eval_ell_eq_prod, hr]
     push_cast
     rfl
   have hr₀ : ∀ i, r i ≠ 0 := fun i ↦ by
@@ -196,18 +193,11 @@ private theorem exists_signPoly_eq (hn : 1 ≤ n) {t : ℝ} (ht : 1 < |t|) :
       push_cast
       ring
     · rw [Fintype.card_fin, Nat.lt_succ_iff, max_le_iff]
-      constructor
-      · refine natDegree_sum_le_of_forall_le _ _ fun i _ ↦ (natDegree_C_mul_le _ _).trans ?_
-        have hinj : InjOn (fun j ↦ (x j : ℂ)) (Finset.univ : Finset (Fin (n + 1))) :=
-          (Complex.ofReal_injective.comp hx.strictMono.injective).injOn
-        exact (Lagrange.natDegree_basis hinj (Finset.mem_univ i)).trans_le (by simp)
-      · refine (natDegree_C_mul_le _ _).trans ?_
-        rw [Chebyshev.natDegree_T, Int.natAbs_natCast]
+      refine ⟨natDegree_signPoly_le hx.strictMono.injective _,
+        (natDegree_C_mul_le _ _).trans ?_⟩
+      rw [Chebyshev.natDegree_T, Int.natAbs_natCast]
   refine ⟨s, hs₂, hpoly, ?_⟩
-  rw [← eval_C_mul, ← hpoly, signPoly, lebesgueFun, eval_finsetSum, Complex.ofReal_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [eval_mul, eval_C, hcsgn, hell, Complex.norm_real, Real.norm_eq_abs, ← Complex.ofReal_mul,
-    div_mul_eq_mul_div, ← abs_mul_abs_self (r i), mul_self_div_self]
+  rw [← eval_C_mul, ← hpoly, signPoly_eval_self]
 
 /-- p. 435 (Hoel–Levine): the optimal measure for a real point. -/
 theorem isOptimalMeasure_ofReal_iff (hn : 1 ≤ n) {t : ℝ} (ht : 1 < |t|) {μ : Measure ℂ} :
@@ -294,15 +284,10 @@ theorem isGreatest_norm_aeval_real (n : ℕ) {z₀ : ℂ} (hz₀ : 1 ≤ ‖z₀
     rw [hPx, Complex.norm_real, hxdef, eval_T_chebNodes hn, norm_pow, norm_neg, norm_one, one_pow]
     exact hbound _ (chebNodes_mem_Icc i)
   rw [not_exists] at hnode
-  have hinj : InjOn (fun i ↦ (x i : ℂ)) (Finset.univ : Finset (Fin (n + 1))) :=
-    (Complex.ofReal_injective.comp hx.strictMono.injective).injOn
   have hinterp : ∀ Q : ℂ[X], Q.natDegree ≤ n →
       Q.eval z₀ = ∑ i, Q.eval (x i : ℂ) * (ell x i).eval z₀ := fun Q hQ ↦ by
-    have hdeg : Q.degree < (Finset.univ : Finset (Fin (n + 1))).card := by
-      rw [Finset.card_univ, Fintype.card_fin]
-      exact (degree_le_of_natDegree_le hQ).trans_lt (by exact_mod_cast n.lt_succ_self)
-    conv_lhs => rw [Lagrange.eq_interpolate hinj hdeg]
-    simp [ell, Lagrange.interpolate_apply, eval_finsetSum]
+    conv_lhs => rw [eq_sum_ell hx.strictMono.injective hQ]
+    simp only [eval_finsetSum, eval_mul, eval_C]
   have hsq : ∀ a : Fin (n + 1) → ℝ, ‖∑ i, (a i : ℂ) * (ell x i).eval z₀‖ ^ 2 =
       ∑ i, ∑ j, a i * a j * ((ell x i).eval z₀ * conj ((ell x j).eval z₀)).re := fun a ↦ by
     rw [Complex.sq_norm, ← Complex.ofReal_re (Complex.normSq _), ← Complex.mul_conj, map_sum,

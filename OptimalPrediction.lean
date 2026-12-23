@@ -8,6 +8,7 @@ public import OptimalPrediction.Minimax
 public import OptimalPrediction.Equivalence
 public import OptimalPrediction.SeveralVariables
 public import OptimalPrediction.Disc
+public import OptimalPrediction.Nodes
 public import OptimalPrediction.Interval
 public import OptimalPrediction.Imaginary
 public import OptimalPrediction.Classical
