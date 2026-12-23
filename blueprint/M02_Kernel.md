@@ -13,3 +13,7 @@ Paper: pp. 432–435. Depends on M01. Write `⟨f, g⟩ = ∫ conj f · g dμ` f
 8b. `sum_sq_sub_leastSquares_le`: `r = y - Aθ̂` satisfies `Aᵗr = 0`, so `|y - Aθ|² = |r|² + |A(θ̂-θ)|²`.
 9. `gram_pointsMeasure`: integral with respect to a finite sum of point masses (`integral_smul_measure`, `integral_finsetSum_measure`, `integral_dirac`). For `m = 0` both sides are `0`.
 10. `variance_leastSquares_eq_christoffel`. `K = range x` is finite, so compact, and `μ_X ∈ probOn K` if `m ≠ 0`. (If `m = 0` the measure is `0`; it is definite, so `V = ⊥`, `ι` is empty, and both sides are `0`.) `AᵗA = m G`, `det G ≠ 0` by M01.9, so `(AᵗA)⁻¹ = m⁻¹G⁻¹`; use 8 and 7 (`conj` is the identity on `ℝ`), `ENNReal.ofReal_mul`.
+
+## Implementation notes
+* The proofs follow the plan. The orthonormal basis comes from `InnerProductSpace.Core` and `stdOrthonormalBasis`; no factorization of the Gram matrix is used.
+* `IsOrthonormalBasis.isPredictionPoly_iff` and `IsPredictionPoly.integral_conj_mul_eq_zero` are proved independently of each other.

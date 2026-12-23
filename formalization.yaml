@@ -1,0 +1,524 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Optimal polynomial prediction measures and extremal polynomial growth (Bos, Levenberg, Ortega-Cerdà 2021)"
+  description: >-
+    A Lean 4 / Mathlib formalization of L. Bos, N. Levenberg, J. Ortega-Cerdà, "Optimal polynomial prediction
+    measures and extremal polynomial growth", Constr. Approx. 54 (2021), 431–453 (MR4342620).
+
+    Proved here: all the numbered results. For a compact set K and a point z_0, the minimal variance at z_0 of the
+    least squares predictor by polynomials of degree at most n is the square of the maximal growth at z_0 of the
+    polynomials bounded by 1 on K (Proposition 2.1), with the relation between the optimal measures and the extremal
+    polynomials (Theorem 2.2); optimal measures on the disc (Proposition 2.5); for K = [-1,1], uniqueness and
+    structure of the optimal measure (Section 3), and the explicit solution for a purely imaginary point (Section 4).
+    The results of Hoel–Levine and Erdős quoted in the introduction are proved too. There is no literature hypothesis.
+
+    Different from the paper: the second criterion of Theorem 2.2 is false as printed; a counterexample and a
+    corrected form are proved. Proposition 2.5 is false as printed for non-real z_0; it is proved with the Poisson
+    kernel of 1/conj(z_0), and the printed measure is optimal only for real z_0.
+
+    Not proved here, because the paper only quotes them: the equivalence of Kiefer and Wolfowitz, the use of the
+    minimax theorem by Berndtsson, the general solution of Yuditskii, and a comment on numerical experiments.
+
+    Techniques. The minimax theorem of Sion (Mathlib) is applied to the convex hull of the Gram matrices of the point
+    masses, a compact convex set of finite dimension, in place of the set of all probability measures.
+
+    The formalization was directed by one of the authors of the paper. NOTEBOOK.md records the
+    corrections, gaps, clarifications and simplifications; a corrected version of the paper is
+    fixed/optimal_prediction_measures_fixed.pdf.
+  authors:
+    - "Claude Opus 5.6 and Claude Sonnet 5.6 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Optimal polynomial prediction measures and extremal polynomial growth"
+    authors: ["Len Bos", "Norman Levenberg", "Joaquim Ortega-Cerdà"]
+    id: "doi:10.1007/s00365-020-09522-1"
+    type: "article"
+    location: "Sections 1–4"
+    relationship: "formalizes"
+    note: >-
+      The printed version is authoritative, except for the errors recorded in NOTEBOOK.md.
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: >-
+      Lake dependency (commit b1f62893): the convex hull of a compact set of finite dimension is compact.
+  - id: "https://github.com/joaquimortega/AnalysisToolkit"
+    relationship: "builds-on"
+    note: >-
+      Private library of the same author, Lake dependency (v0.3.0); it brings Mathlib and Tau Ceti.
+
+classification:
+  arxiv: ["math.CA", "math.CV", "math.ST"]
+  msc2020: ["41A17", "41A50", "62K05", "30C10"]
+
+status:
+  scope: >-
+    Proved: all the numbered results, with one half of Theorem 2.2 and Proposition 2.5 corrected. Not proved: results that
+    the paper only quotes. About 5300 lines in OptimalPrediction/ (13 files); no sorry, axiom or
+    native_decide; no linter warning with the Mathlib standard set; 55 main theorems checked by lake comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "OptPred.growth_eq_iSup_div"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.christoffel_eq_iSup_div"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.iSup_sqInt_eq"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isDefinite_iff_det_gram"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.finrank_mvPolyFun"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsOrthonormalBasis.christoffel_eq"
+      file: "OptimalPrediction/Kernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsOrthonormalBasis.isPredictionPoly_iff"
+      file: "OptimalPrediction/Kernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsOrthonormalBasis.bergmanKernel_eq_gram"
+      file: "OptimalPrediction/Kernel.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.sum_sq_sub_leastSquares_le"
+      file: "OptimalPrediction/Regression.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.variance_leastSquares_eq_christoffel"
+      file: "OptimalPrediction/Regression.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.iInf_christoffel_eq_growth_sq"
+      file: "OptimalPrediction/Minimax.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_isOptimalMeasure"
+      file: "OptimalPrediction/Minimax.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.minimal_variance_eq"
+      file: "OptimalPrediction/SeveralVariables.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_iff_exists"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_iff_exists_isExtremalPoly"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsOptimalMeasure.of_isExtremalPoly"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_mvPolyFun_iff"
+      file: "OptimalPrediction/SeveralVariables.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_mvPolyFun_iff_isExtremalPoly"
+      file: "OptimalPrediction/SeveralVariables.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_mvPolynomial_eval_eq_zero"
+      file: "OptimalPrediction/SeveralVariables.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsOptimalMeasure.enorm_eq_of_mem_support"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_mvPolynomial_eq_supNorm_sub"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsOptimalMeasure.isDefinite"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isPredictionPoly_exampleMeasure_iff"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_exampleMeasure"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.not_isDefinite_exampleMeasure"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_poissonMeasure"
+      file: "OptimalPrediction/Disc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_poissonMeasure_neg_arg_iff"
+      file: "OptimalPrediction/Disc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_isOptimalMeasure_finite"
+      file: "OptimalPrediction/Disc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isExtremalPoly_pow"
+      file: "OptimalPrediction/Disc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.ncard_interior_le"
+      file: "OptimalPrediction/Interval.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_range_iff"
+      file: "OptimalPrediction/Nodes.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isPredictionPoly_nodeMeasure_iff"
+      file: "OptimalPrediction/Nodes.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_nodeMeasure_iff"
+      file: "OptimalPrediction/Interval.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.growth_le_lebesgueFun"
+      file: "OptimalPrediction/Interval.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_isNodes"
+      file: "OptimalPrediction/Interval.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.existsUnique_isOptimalMeasure"
+      file: "OptimalPrediction/Interval.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.existsUnique_isExtremalPoly"
+      file: "OptimalPrediction/Interval.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.norm_sq_signPoly_two"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_two"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.QPoly_eq"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.RPoly_eq"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.norm_sq_QPoly_sub"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.norm_QPoly_eq_one_iff"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_zeros_RPoly"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsRNodes.QPoly_eq"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.existsUnique_isRNodes"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsRNodes.isOptimalMeasure_iff"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isExtremalPoly_QPoly_iff"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.IsRNodes.eq_of_isRNodes"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isGreatest_norm_eval_mul_I"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.sub_norm_eval_T_mul_I"
+      file: "OptimalPrediction/Imaginary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isOptimalMeasure_ofReal_iff"
+      file: "OptimalPrediction/Classical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.christoffel_ofReal"
+      file: "OptimalPrediction/Classical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.isGreatest_norm_aeval_real"
+      file: "OptimalPrediction/Classical.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OptPred.exists_isExtremalPoly"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.exists_isPredictionPoly"
+      file: "OptimalPrediction/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.IsPredictionPoly.isExtremalPoly"
+      file: "OptimalPrediction/Equivalence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.toeplitz_mul_toeplitzInv"
+      file: "OptimalPrediction/Disc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.dotProduct_toeplitz_inv"
+      file: "OptimalPrediction/Disc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.isOrthonormalBasis_ell"
+      file: "OptimalPrediction/Nodes.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.christoffel_nodeMeasure"
+      file: "OptimalPrediction/Nodes.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.christoffel_nodeMeasure_optWeight"
+      file: "OptimalPrediction/Nodes.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.bergmanKernel_div_sqrt_eq"
+      file: "OptimalPrediction/Nodes.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.signPoly_one"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.signPoly_two"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.chebyshev_pell"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "OptPred.norm_QPoly_le_one"
+      file: "OptimalPrediction/QPoly.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session: design, definitions, statements, a proof document per module, merging,
+        the corrected paper. Three independent referee agents for the scaffold (rv1_A to rv1_C).
+        Each agent worked in its own git worktree with a memory-capped build
+        wrapper; a script checked at every merge that no reviewed statement changed.
+      cost:
+        wall_time: "about 1.5 hours"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Guides for implementers and reviewers (blueprint/GUIDE_*.md); statements frozen after review.
+    - method: "agent"
+      models: ["claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Implementers: proofs of the reviewed scaffold from the module documents (8 agents); quality pass (4 agents);
+        independent referee of the final statements and documents (rv2).
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+
+fidelity:
+  divergences: >-
+    Theorem 2.2, second criterion: false as printed (a counterexample is proved); the corrected form asks also that the
+    modulus of the polynomial is constant almost everywhere. Proposition 2.5: the Poisson kernel is that of 1/conj(z_0).
+    The values of the two extremal problems are in [0, ∞], so K need not be determining. Several identities of Section 4
+    are proved for all real a, and Lemmas 3.1 and 3.3 for any distinct real points. Section 3 is stated for n ≥ 1.
+    blueprint/README.md and NOTEBOOK.md have the details.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude Opus 5.6 referee agents (reviews/rv1_A to rv1_C)"
+    - "Independent Claude Sonnet 5.6 referee agent (reviews/rv2_final)"
+  notes: >-
+    The definitions, the statements and the proof documents were reviewed before the implementation, and the final
+    statements and documents at the end. The main statements are checked by lake comparator against the self-contained
+    OptimalPredictionChallenge.lean.
+
+alignment:
+  namespace: "OptPred"
+  note: "Definitions: OptimalPrediction/Defs.lean, and in the modules that use them. Correspondence with the paper: README.md."
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.
