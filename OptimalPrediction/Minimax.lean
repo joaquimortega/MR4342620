@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import OptimalPrediction.Basic
+import TauCeti.Analysis.Convex.Caratheodory
 
 /-!
 # Proposition 2.1: the minimal variance is the square of the maximal growth
@@ -37,6 +38,13 @@ theorem exists_gram_eq_of_mem_convexHull {ι : Type*} {b : ι → E → 𝕜}
     ∃ ν ∈ probOn K, gram b ν = G ∧ ∃ s : Finset E, ↑s ⊆ K ∧ ν (↑s)ᶜ = 0 := sorry
 
 variable [FiniteDimensional 𝕜 V]
+
+/-- There is a probability measure with finite support in `K` whose variance is the square of the
+maximal growth. -/
+theorem exists_christoffel_eq_growth_sq (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K)
+    (hne : K.Nonempty) (z₀ : E) :
+    ∃ ν ∈ probOn K, (∃ s : Finset E, ↑s ⊆ K ∧ ν (↑s)ᶜ = 0) ∧
+      christoffel V ν z₀ = growth V K z₀ ^ 2 := sorry
 
 /-- **Proposition 2.1.** The minimal variance is the square of the maximal polynomial growth. The
 two extrema are attained: `exists_isOptimalMeasure`, `exists_isExtremalPoly`. -/

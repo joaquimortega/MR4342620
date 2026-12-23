@@ -45,9 +45,10 @@ theorem IsDefinite.existsUnique_isPredictionPoly [FiniteDimensional 𝕜 V]
     (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K) (hμ : μ ∈ probOn K) (h : IsDefinite V μ)
     (h1 : ∃ p ∈ V, p z₀ = 1) : ∃! p, IsPredictionPoly V μ z₀ p := sorry
 
-/-- p. 435: `∫ |P|² dμ = 1/K(z₀, z₀)`. -/
-theorem IsPredictionPoly.sqInt_eq (hp : IsPredictionPoly V μ z₀ p) :
-    sqInt μ p = (christoffel V μ z₀)⁻¹ := sorry
+/-- A prediction polynomial is orthogonal to the functions of `V` that vanish at `z₀`. -/
+theorem IsPredictionPoly.integral_conj_mul_eq_zero (hV : ∀ p ∈ V, Continuous p)
+    (hK : IsCompact K) (hμ : μ ∈ probOn K) (hp : IsPredictionPoly V μ z₀ p) {h : E → 𝕜}
+    (hh : h ∈ V) (h₀ : h z₀ = 0) : ∫ z, conj (p z) * h z ∂μ = 0 := sorry
 
 /-- p. 433: the kernel in terms of the Gram matrix of any basis. -/
 theorem IsOrthonormalBasis.bergmanKernel_eq_gram {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -57,7 +58,7 @@ theorem IsOrthonormalBasis.bergmanKernel_eq_gram {κ : Type*} [Fintype κ] [Deci
       (gram (fun i ↦ (b i : E → 𝕜)) μ)⁻¹ *ᵥ fun i ↦ conj ((b i : E → 𝕜) w) := sorry
 
 /-- The value `K(z₀, z₀)` in terms of the Gram matrix of any basis. -/
-theorem IsDefinite.christoffel_eq_gram [FiniteDimensional 𝕜 V] (hV : ∀ p ∈ V, Continuous p)
+theorem IsDefinite.christoffel_eq_gram (hV : ∀ p ∈ V, Continuous p)
     (hK : IsCompact K) (hμ : μ ∈ probOn K) (h : IsDefinite V μ) (b : Module.Basis ι 𝕜 V) (z₀ : E) :
     christoffel V μ z₀ = ENNReal.ofReal (RCLike.re ((fun i ↦ (b i : E → 𝕜) z₀) ⬝ᵥ
       (gram (fun i ↦ (b i : E → 𝕜)) μ)⁻¹ *ᵥ fun i ↦ conj ((b i : E → 𝕜) z₀))) := sorry

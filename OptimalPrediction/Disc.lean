@@ -5,8 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import OptimalPrediction.Kernel
-public import OptimalPrediction.Minimax
+public import OptimalPrediction.Equivalence
 
 /-!
 # Proposition 2.5: optimal prediction measures on the disc

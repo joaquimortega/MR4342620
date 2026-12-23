@@ -52,7 +52,8 @@ theorem isOptimalMeasure_iff_exists (hV : ∀ p ∈ V, Continuous p) (hK : IsCom
       μ ∈ probOn K ∧ ∃ P, IsPredictionPoly V μ z₀ P ∧ supNorm K P ^ 2 = sqInt μ P := sorry
 
 /-- **Theorem 2.2** (second criterion, corrected): the prediction polynomial has extremal growth
-*and* its modulus is `‖P‖_K` almost everywhere. -/
+*and* its modulus is `‖P‖_K` almost everywhere. (The last condition implies the extremal growth, by
+`IsPredictionPoly.isExtremalPoly`.) -/
 theorem isOptimalMeasure_iff_exists_isExtremalPoly (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K)
     (h1 : ∃ p ∈ V, p z₀ = 1) : IsOptimalMeasure V K z₀ μ ↔
       μ ∈ probOn K ∧ ∃ P, IsPredictionPoly V μ z₀ P ∧ IsExtremalPoly V K z₀ P ∧
@@ -66,7 +67,8 @@ theorem IsOptimalMeasure.enorm_eq_of_mem_support (hV : ∀ p ∈ V, Continuous p
 end FiniteDimensional
 
 /-- **Remark 2.3**: `‖P‖_K² - |P|²` is a real polynomial of degree at most `2n` in the real and
-imaginary parts, and it vanishes on the support of every optimal measure. -/
+imaginary parts. By `enorm_eq_of_mem_support` it vanishes on the support of every optimal
+measure. -/
 theorem exists_mvPolynomial_eq_supNorm_sub {d n : ℕ} {P : (Fin d → ℂ) → ℂ}
     (hP : P ∈ mvPolyFun ℂ d n) (c : ℝ) :
     ∃ R : MvPolynomial (Fin d ⊕ Fin d) ℝ, R.totalDegree ≤ 2 * n ∧
@@ -81,9 +83,11 @@ theorem IsOptimalMeasure.isDefinite {n : ℕ} {K : Set ℂ} {z₀ : ℂ} {μ : M
 /-! ### The counterexample to the second criterion -/
 
 /-- For `K = [-1, 1]`, `n = 1` and `z₀ = 2`, the polynomial `z/2` is a prediction polynomial for
-`5/8 δ_{1/2} + 3/8 δ_{-1/2}` and it has extremal growth, but this measure is not optimal. -/
+`5/8 δ_{1/2} + 3/8 δ_{-1/2}` and it has extremal growth, but this measure, which is definite, is not
+optimal. -/
 theorem exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure :
-    ∃ μ ∈ probOn seg, IsPredictionPoly (polyFun ℂ 1) μ 2 (fun z ↦ z / 2) ∧
+    ∃ μ ∈ probOn seg, IsDefinite (polyFun ℂ 1) μ ∧
+      IsPredictionPoly (polyFun ℂ 1) μ 2 (fun z ↦ z / 2) ∧
       IsExtremalPoly (polyFun ℂ 1) seg 2 (fun z ↦ z / 2) ∧
       ¬ IsOptimalMeasure (polyFun ℂ 1) seg 2 μ := sorry
 

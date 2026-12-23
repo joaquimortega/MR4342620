@@ -26,7 +26,7 @@ variable {a : ℝ} {n : ℕ}
 /-! ### Degrees one and two -/
 
 /-- Section 4.1 -/
-theorem signPoly_one (ha : a ≠ 0) :
+theorem signPoly_one (a : ℝ) :
     signPoly ![-1, 1] (a * Complex.I) =
       C ((√(a ^ 2 + 1) : ℂ)⁻¹) * (1 - C (Complex.I * a) * X) := sorry
 
@@ -40,6 +40,11 @@ theorem signPoly_two (ha : a ≠ 0) :
 theorem norm_sq_signPoly_two (ha : a ≠ 0) (t : ℝ) :
     ‖(signPoly ![-1, 0, 1] (a * Complex.I)).eval (t : ℂ)‖ ^ 2 =
       1 + (|a| + √(a ^ 2 + 1)) ^ 2 / (a ^ 2 + 1) * (t ^ 2 * (t ^ 2 - 1)) := sorry
+
+/-- Section 4.2: in degree two the support of the optimal measure is `-1, 0, 1`. -/
+theorem isOptimalMeasure_two (ha : a ≠ 0) :
+    IsOptimalMeasure (polyFun ℂ 2) seg (a * Complex.I)
+      (nodeMeasure ![-1, 0, 1] (optWeight ![-1, 0, 1] (a * Complex.I))) := sorry
 
 /-! ### The polynomials `Q_n` and `R_n` -/
 
@@ -104,6 +109,10 @@ theorem existsUnique_isRNodes (ha : 0 < a) (hn : 1 ≤ n) :
     ∃! x : Fin (n + 1) → ℝ, IsRNodes a x := sorry
 
 variable {x : Fin (n + 1) → ℝ}
+
+/-- p. 444: for `n ≥ 3` the support of the optimal measure depends on the point `ai`. -/
+theorem IsRNodes.eq_of_isRNodes {b : ℝ} (ha : 0 < a) (hb : 0 < b) (hn : 3 ≤ n)
+    (hx : IsRNodes a x) (hx' : IsRNodes b x) : a = b := sorry
 
 /-- p. 451: the signs of `R'_{n-1}` at its zeros. -/
 theorem IsRNodes.sign_derivative (ha : 0 < a) (hx : IsRNodes a x) {k : Fin (n + 1)} (hk : k ≠ 0)

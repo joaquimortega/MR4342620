@@ -41,7 +41,7 @@ theorem christoffel_ofReal (hn : 1 ≤ n) {t : ℝ} (ht : 1 < |t|) :
       ENNReal.ofReal ((Chebyshev.T ℝ n).eval t ^ 2) := sorry
 
 /-- p. 436: `T_n` has extremal growth at the real points outside `[-1, 1]`. -/
-theorem isExtremalPoly_T_iff (hn : 1 ≤ n) {t : ℝ} (ht : 1 < |t|) {p : ℂ → ℂ} :
+theorem isExtremalPoly_T_iff {t : ℝ} (ht : 1 < |t|) {p : ℂ → ℂ} :
     IsExtremalPoly (polyFun ℂ n) seg t p ↔
       p = fun z ↦ (Chebyshev.T ℂ n).eval z / (Chebyshev.T ℂ n).eval (t : ℂ) := sorry
 

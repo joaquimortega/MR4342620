@@ -48,6 +48,14 @@ theorem IsOptimalMeasure.exists_nodeMeasure (hn : 1 ≤ n) (hz₀ : z₀ ∉ seg
 
 /-! ### The weights -/
 
+/-- The probability measures on the points `x_i` are the measures `∑ w_i δ_{x_i}`. -/
+theorem eq_nodeMeasure (hx : Function.Injective x)
+    (hμ : μ ∈ probOn (range fun i ↦ (x i : ℂ))) :
+    μ = nodeMeasure x fun i ↦ μ.real {(x i : ℂ)} := sorry
+
+theorem nodeMeasure_mem_probOn (hw : ∀ i, 0 ≤ w i) (hw₁ : ∑ i, w i = 1) :
+    nodeMeasure x w ∈ probOn (range fun i ↦ (x i : ℂ)) := sorry
+
 /-- Proof of Lemma 3.1: the functions `ℓ_i/√w_i` are an orthonormal basis. -/
 theorem isOrthonormalBasis_ell (hx : Function.Injective x) (hw : ∀ i, 0 < w i) :
     IsOrthonormalBasis (polyFun ℂ n) (nodeMeasure x w) fun i z ↦ (ell x i).eval z / √(w i) := sorry
@@ -95,28 +103,32 @@ theorem growth_le_lebesgueFun (hx : Function.Injective x) (hx₁ : ∀ i, x i �
       (growth (polyFun ℂ n) seg z₀ = ENNReal.ofReal (lebesgueFun x z₀) ↔
         IsOptimalMeasure (polyFun ℂ n) seg z₀ (nodeMeasure x (optWeight x z₀))) := sorry
 
-/-- **Remark 3.4.** The criterion for the support. -/
+/-- **Remark 3.4.** The criterion for the support. The paper has `max = 1`; it is the same, because
+`|signPoly| = 1` at the points `x_i`. -/
 theorem isOptimalMeasure_nodeMeasure_iff (hx : Function.Injective x)
     (hx₁ : ∀ i, x i ∈ Icc (-1 : ℝ) 1) (hz₀ : z₀ ∉ seg) :
     IsOptimalMeasure (polyFun ℂ n) seg z₀ (nodeMeasure x (optWeight x z₀)) ↔
       ∀ t ∈ Icc (-1 : ℝ) 1, ‖(signPoly x z₀).eval (t : ℂ)‖ ≤ 1 := sorry
 
-/-- **Section 3**, the characterization: there are unique points `-1 = x_0 < ⋯ < x_n = 1` for which
-the weights (14) give an optimal measure. This measure is the only optimal one, the polynomial of
-Lemma 3.3 is the only one of extremal growth, and the maximal growth is `Λ(z₀)`. -/
-theorem existsUnique_isNodes (hn : 1 ≤ n) (hz₀ : z₀ ∉ seg) :
-    ∃! x : Fin (n + 1) → ℝ, IsNodes x ∧
+/-- **Section 3**, the characterization: there are points `-1 = x_0 < ⋯ < x_n = 1` for which the
+weights (14) give an optimal measure. This measure is the only optimal one, the polynomial of
+Lemma 3.3 is the only one of extremal growth, and the maximal growth is `Λ(z₀)`. No other `n + 1`
+points of `[-1, 1]` with the weights (14) give an optimal measure. -/
+theorem exists_isNodes (hn : 1 ≤ n) (hz₀ : z₀ ∉ seg) :
+    ∃ x : Fin (n + 1) → ℝ, IsNodes x ∧
       (∀ μ, IsOptimalMeasure (polyFun ℂ n) seg z₀ μ ↔ μ = nodeMeasure x (optWeight x z₀)) ∧
       (∀ p, IsExtremalPoly (polyFun ℂ n) seg z₀ p ↔
         p = fun z ↦ (signPoly x z₀).eval z / lebesgueFun x z₀) ∧
-      growth (polyFun ℂ n) seg z₀ = ENNReal.ofReal (lebesgueFun x z₀) := sorry
+      growth (polyFun ℂ n) seg z₀ = ENNReal.ofReal (lebesgueFun x z₀) ∧
+      ∀ y : Fin (n + 1) → ℝ, StrictMono y → (∀ i, y i ∈ Icc (-1 : ℝ) 1) →
+        IsOptimalMeasure (polyFun ℂ n) seg z₀ (nodeMeasure y (optWeight y z₀)) → y = x := sorry
 
 /-- The optimal prediction measure for `[-1, 1]` is unique. -/
 theorem existsUnique_isOptimalMeasure (hn : 1 ≤ n) (hz₀ : z₀ ∉ seg) :
     ∃! μ, IsOptimalMeasure (polyFun ℂ n) seg z₀ μ := sorry
 
 /-- The polynomial of extremal growth for `[-1, 1]` is unique. -/
-theorem existsUnique_isExtremalPoly (hn : 1 ≤ n) (hz₀ : z₀ ∉ seg) :
+theorem existsUnique_isExtremalPoly (hz₀ : z₀ ∉ seg) :
     ∃! p, IsExtremalPoly (polyFun ℂ n) seg z₀ p := sorry
 
 end OptPred

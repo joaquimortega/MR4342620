@@ -43,4 +43,21 @@ theorem isPredictionPoly_of_isExtremalPoly (hK : IsCompact K)
     (hP : IsExtremalPoly (mvPolyFun ℂ d n) K z₀ P) :
     IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ supNorm K P ^ 2 = sqInt μ P := sorry
 
+/-- **Theorem 2.2** in `ℂ^d`, second criterion, corrected. -/
+theorem isOptimalMeasure_mvPolyFun_iff_isExtremalPoly (hK : IsCompact K) :
+    IsOptimalMeasure (mvPolyFun ℂ d n) K z₀ μ ↔ μ ∈ probOn K ∧
+      ∃ P, IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ IsExtremalPoly (mvPolyFun ℂ d n) K z₀ P ∧
+        ∀ᵐ z ∂μ, ‖P z‖ₑ = supNorm K P := sorry
+
+/-- **Remark 2.3**: the supports of all the optimal measures are in one real algebraic subset of `K`
+of degree at most `2n`. (The polynomial `R` can be `0`, if the modulus of the extremal polynomial is
+constant.) -/
+theorem exists_mvPolynomial_eval_eq_zero (hK : IsCompact K) (z₀ : Fin d → ℂ) :
+    ∃ P, IsExtremalPoly (mvPolyFun ℂ d n) K z₀ P ∧
+      ∃ R : MvPolynomial (Fin d ⊕ Fin d) ℝ, R.totalDegree ≤ 2 * n ∧
+        (∀ z : Fin d → ℂ, MvPolynomial.eval (Sum.elim (fun i ↦ (z i).re) fun i ↦ (z i).im) R =
+          (supNorm K P).toReal ^ 2 - ‖P z‖ ^ 2) ∧
+        ∀ μ, IsOptimalMeasure (mvPolyFun ℂ d n) K z₀ μ → ∀ z ∈ μ.support,
+          MvPolynomial.eval (Sum.elim (fun i ↦ (z i).re) fun i ↦ (z i).im) R = 0 := sorry
+
 end OptPred

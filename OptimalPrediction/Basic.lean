@@ -17,7 +17,7 @@ and the Gram matrix.
 public section
 
 open MeasureTheory Set
-open scoped ENNReal ComplexConjugate Polynomial
+open scoped ENNReal ComplexConjugate Polynomial Matrix
 
 namespace OptPred
 
@@ -43,6 +43,15 @@ theorem continuous_of_mem_mvPolyFun {𝕜 : Type*} [RCLike 𝕜] {d n : ℕ} {f 
 theorem one_mem_polyFun {𝕜 : Type*} [RCLike 𝕜] (n : ℕ) : (fun _ ↦ 1) ∈ polyFun 𝕜 n := sorry
 
 theorem one_mem_mvPolyFun {𝕜 : Type*} [RCLike 𝕜] (d n : ℕ) : (fun _ ↦ 1) ∈ mvPolyFun 𝕜 d n := sorry
+
+/-- The monomials `1, z, …, zⁿ` are a basis of the polynomials of degree at most `n`. -/
+theorem exists_monomialBasis (𝕜 : Type*) [RCLike 𝕜] (n : ℕ) :
+    ∃ b : Module.Basis (Fin (n + 1)) 𝕜 (polyFun 𝕜 n),
+      ∀ i, (b i : 𝕜 → 𝕜) = fun z ↦ z ^ (i : ℕ) := sorry
+
+/-- p. 432: the dimension of the space of the polynomials of degree at most `n`. -/
+theorem finrank_mvPolyFun (𝕜 : Type*) [RCLike 𝕜] (d n : ℕ) :
+    Module.finrank 𝕜 (mvPolyFun 𝕜 d n) = (n + d).choose d := sorry
 
 variable {𝕜 E : Type*} [RCLike 𝕜] {V : Submodule 𝕜 (E → 𝕜)} {K : Set E} {z₀ : E} {p q : E → 𝕜}
 
@@ -87,6 +96,10 @@ theorem christoffel_eq_iSup_div (V : Submodule 𝕜 (E → 𝕜)) (μ : Measure 
 theorem IsPredictionPoly.christoffel_eq (hp : IsPredictionPoly V μ z₀ p) :
     christoffel V μ z₀ = (sqInt μ p)⁻¹ := sorry
 
+/-- p. 435: `∫ |P|² dμ = 1/K(z₀, z₀)`. -/
+theorem IsPredictionPoly.sqInt_eq (hp : IsPredictionPoly V μ z₀ p) :
+    sqInt μ p = (christoffel V μ z₀)⁻¹ := sorry
+
 /-- When (9) is infinite, the prediction polynomials are those with `∫ |p|² dμ = 0`. -/
 theorem isPredictionPoly_iff_of_christoffel_eq_top (h : christoffel V μ z₀ = ∞)
     [TopologicalSpace E] [BorelSpace E] [FiniteDimensional 𝕜 V] (hV : ∀ p ∈ V, Continuous p)
@@ -98,6 +111,14 @@ theorem isOptimalMeasure_iff : IsOptimalMeasure V K z₀ μ ↔
 
 theorem sqInt_le_supNorm_sq (hμ : μ ∈ probOn K) (p : E → 𝕜) : sqInt μ p ≤ supNorm K p ^ 2 := sorry
 
+/-- p. 437: the maximum of `∫ |p|² dμ` over the probability measures on `K` is `‖p‖_K²`. -/
+theorem iSup_sqInt_eq [MeasurableSingletonClass E] (K : Set E) (p : E → 𝕜) :
+    ⨆ μ ∈ probOn K, sqInt μ p = supNorm K p ^ 2 := sorry
+
+/-- The simple inequality of Proposition 2.1. -/
+theorem growth_sq_le_christoffel (V : Submodule 𝕜 (E → 𝕜)) (hμ : μ ∈ probOn K) (z₀ : E) :
+    growth V K z₀ ^ 2 ≤ christoffel V μ z₀ := sorry
+
 section Topology
 
 variable [TopologicalSpace E] [BorelSpace E]
@@ -108,15 +129,20 @@ theorem integrable_mul_of_continuous (hK : IsCompact K) (hμ : μ ∈ probOn K) 
 theorem sqInt_eq_ofReal (hK : IsCompact K) (hμ : μ ∈ probOn K) (hp : Continuous p) :
     sqInt μ p = ENNReal.ofReal (∫ z, ‖p z‖ ^ 2 ∂μ) := sorry
 
-variable [FiniteDimensional 𝕜 V]
-
-theorem exists_isPredictionPoly (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K)
-    (hμ : μ ∈ probOn K) (h1 : ∃ p ∈ V, p z₀ = 1) : ∃ p, IsPredictionPoly V μ z₀ p := sorry
+/-- The quadratic form of the Gram matrix. -/
+theorem re_dotProduct_gram_mulVec {ι : Type*} [Fintype ι] {b : ι → E → 𝕜}
+    (hb : ∀ i, Continuous (b i)) (hK : IsCompact K) (hμ : μ ∈ probOn K) (c : ι → 𝕜) :
+    RCLike.re (star c ⬝ᵥ gram b μ *ᵥ c) = ∫ z, ‖∑ i, c i * b i z‖ ^ 2 ∂μ := sorry
 
 /-- A measure is definite if and only if its Gram matrix is non-singular. -/
 theorem isDefinite_iff_det_gram {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K) (hμ : μ ∈ probOn K) (b : Module.Basis ι 𝕜 V) :
     IsDefinite V μ ↔ (gram (fun i ↦ (b i : E → 𝕜)) μ).det ≠ 0 := sorry
+
+variable [FiniteDimensional 𝕜 V]
+
+theorem exists_isPredictionPoly (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K)
+    (hμ : μ ∈ probOn K) (h1 : ∃ p ∈ V, p z₀ = 1) : ∃ p, IsPredictionPoly V μ z₀ p := sorry
 
 end Topology
 

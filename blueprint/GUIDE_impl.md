@@ -27,3 +27,6 @@ Practical notes.
 * **The paper.** `literature/work/paper.txt` loses square roots and fractions: look at the page image (`pdftoppm -f N -l N -r 110 -png`). `literature/` is read-only for you.
 * **Scratch files.** Keep helper scripts and scratch files in `scratch/` of your own worktree, not in the shared session scratchpad: other agents use the same names there.
 * **Memory.** One Lean process has 7 GB. Split a slow proof into lemmas; do not raise the limit.
+* **Proofs of the referees.** `/data/lean/papers-lean/MR4342620/scratch/{rvA_2,rvB_2,rvC_a}.lean` (absolute path, read-only for you) have compiled proofs of many steps; the
+  module documents say which. Copy them. They import the library in the old style; some statement names changed (`empiricalMeasure` is `pointsMeasure`, `existsUnique_isNodes` is `exists_isNodes`).
+* Replace deprecated names (`Submodule.closed_of_finiteDimensional` is `Submodule.isClosed_of_finiteDimensional`).
