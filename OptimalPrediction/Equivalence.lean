@@ -14,14 +14,6 @@ public import OptimalPrediction.Minimax
 The first criterion of Theorem 2.2 is true. The second one, "if and only if there is an associated
 prediction polynomial that is also a polynomial of extremal growth", is not sufficient:
 `exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure`.
-
-## Implementation notes
-
-* NOTEBOOK. The second criterion of Theorem 2.2 is false as printed: extremal growth of the
-  prediction polynomial has to be completed by `|P| = ‖P‖_K` almost everywhere.
-* In the proof of Lemma 1.2 the fact that a measure with `∫ |p|² dμ = 0`, `p ≠ 0`, is carried by the
-  zeros of `p` in `K` (at most `n` points), used implicitly in the paper, is proved; `K` need not be
-  compact.
 -/
 
 public section
@@ -62,7 +54,7 @@ theorem IsOptimalMeasure.of_isExtremalPoly (hV : ∀ p ∈ V, Continuous p) (hK 
   obtain ⟨hprob, hc⟩ := (isOptimalMeasure_iff_christoffel_eq hV hK).1 hμ
   rw [hP.growth_eq, ← ENNReal.inv_pow] at hc
   have hmin : ∀ q ∈ V, q z₀ = 1 → supNorm K P ^ 2 ≤ sqInt μ q := fun q hq hq1 ↦
-    ENNReal.inv_le_inv.1 (hc ▸ le_iSup₂_of_le q hq (le_iSup_of_le hq1 le_rfl))
+    ENNReal.inv_le_inv.1 (hc ▸ inv_sqInt_le_christoffel hq hq1)
   have heq : supNorm K P ^ 2 = sqInt μ P :=
     le_antisymm (hmin P hP.1 hP.2.1) (sqInt_le_supNorm_sq hprob P)
   exact ⟨⟨hP.1, hP.2.1, fun q hq hq1 ↦ heq ▸ hmin q hq hq1⟩, heq⟩
@@ -81,15 +73,11 @@ modulus is the sup norm almost everywhere. -/
 private theorem ae_enorm_eq_supNorm (hK : IsCompact K) (hμ : μ ∈ probOn K) (hP : Continuous P)
     (h : supNorm K P ^ 2 = sqInt μ P) : ∀ᵐ z ∂μ, ‖P z‖ₑ = supNorm K P := by
   have := hμ.1
-  have htop : supNorm K P ≠ ∞ := by
-    obtain ⟨C, hC⟩ := (hK.image hP).isBounded.exists_norm_le
-    refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := C)) (iSup₂_le fun z hz ↦ ?_)
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hC _ ⟨z, hz, rfl⟩)
+  have htop : supNorm K P ≠ ∞ := supNorm_ne_top hK hP
   have hle : (fun z ↦ ‖P z‖ₑ ^ 2) ≤ᵐ[μ] fun _ ↦ supNorm K P ^ 2 := by
-    filter_upwards [show ∀ᵐ z ∂μ, z ∈ K from hμ.2] with z hz
+    filter_upwards [ae_mem_of_mem_probOn hμ] with z hz
     gcongr
-    exact le_iSup₂ (f := fun z _ ↦ ‖P z‖ₑ) z hz
+    exact enorm_le_supNorm hz P
   have hae := ae_eq_of_ae_le_of_lintegral_le hle
     (h ▸ ENNReal.pow_ne_top htop : sqInt μ P ≠ ∞) aemeasurable_const
     (by rw [lintegral_const, measure_univ, mul_one]; exact h.le)
@@ -138,12 +126,15 @@ private def HasType {d : ℕ} (k : ℕ) (f : (Fin d → ℂ) → ℂ) : Prop :=
       (MvPolynomial.eval (Sum.elim (fun i ↦ (z i).re) fun i ↦ (z i).im) A : ℂ) +
       (MvPolynomial.eval (Sum.elim (fun i ↦ (z i).re) fun i ↦ (z i).im) B : ℂ) * Complex.I
 
+/-- A constant is of every type. -/
 private theorem HasType.const {d k : ℕ} (c : ℂ) : HasType (d := d) k fun _ ↦ c :=
   ⟨MvPolynomial.C c.re, MvPolynomial.C c.im, by simp, by simp, fun _ ↦ by simp⟩
 
+/-- A coordinate has type `1`. -/
 private theorem HasType.coord {d : ℕ} (i : Fin d) : HasType 1 fun z ↦ z i :=
   ⟨MvPolynomial.X (.inl i), MvPolynomial.X (.inr i), by simp, by simp, fun _ ↦ by simp⟩
 
+/-- The sum of two functions of type `k` has type `k`. -/
 private theorem HasType.add {d k : ℕ} {f g : (Fin d → ℂ) → ℂ} (hf : HasType k f)
     (hg : HasType k g) : HasType k (f + g) := by
   obtain ⟨A, B, hA, hB, h⟩ := hf
@@ -153,6 +144,7 @@ private theorem HasType.add {d k : ℕ} {f g : (Fin d → ℂ) → ℂ} (hf : Ha
   simp only [Pi.add_apply, h z, h' z, map_add, Complex.ofReal_add]
   ring
 
+/-- The degrees add under products. -/
 private theorem HasType.mul {d k l : ℕ} {f g : (Fin d → ℂ) → ℂ} (hf : HasType k f)
     (hg : HasType l g) : HasType (k + l) (f * g) := by
   obtain ⟨A, B, hA, hB, h⟩ := hf
@@ -168,26 +160,29 @@ private theorem HasType.mul {d k l : ℕ} {f g : (Fin d → ℂ) → ℂ} (hf : 
   linear_combination ((MvPolynomial.eval (Sum.elim (fun i ↦ (z i).re) fun i ↦ (z i).im) B : ℂ) *
     (MvPolynomial.eval (Sum.elim (fun i ↦ (z i).re) fun i ↦ (z i).im) B' : ℂ)) * Complex.I_sq
 
+/-- A function of type `k` is of every larger type. -/
 private theorem HasType.mono {d k l : ℕ} {f : (Fin d → ℂ) → ℂ} (hf : HasType k f) (hkl : k ≤ l) :
     HasType l f := by
   obtain ⟨A, B, hA, hB, h⟩ := hf
   exact ⟨A, B, hA.trans hkl, hB.trans hkl, h⟩
 
+/-- The `m`-th power of a function of type `1` has type `m`. -/
 private theorem HasType.pow {d : ℕ} {f : (Fin d → ℂ) → ℂ} (hf : HasType 1 f) (m : ℕ) :
     HasType m (f ^ m) := by
   induction m with
   | zero => exact HasType.const 1
   | succ m ih => exact pow_succ f m ▸ ih.mul hf
 
+/-- The type of a finite product is the sum of the types. -/
 private theorem HasType.prod {d : ℕ} {ι : Type*} (s : Finset ι) {f : ι → (Fin d → ℂ) → ℂ}
     {k : ι → ℕ} (hf : ∀ i ∈ s, HasType (k i) (f i)) : HasType (∑ i ∈ s, k i) (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
+  induction s using Finset.cons_induction with
   | empty => exact HasType.const 1
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.prod_insert ha]
-    exact (hf a (s.mem_insert_self a)).mul (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+  | cons a s ha ih =>
+    rw [Finset.sum_cons, Finset.prod_cons]
+    exact (hf a (s.mem_cons_self a)).mul (ih fun i hi ↦ hf i (Finset.mem_cons_of_mem hi))
 
+/-- A complex polynomial of total degree at most `n` has type `n`. -/
 private theorem hasType_eval {d n : ℕ} (p : MvPolynomial (Fin d) ℂ) (hp : p.totalDegree ≤ n) :
     HasType n fun z ↦ MvPolynomial.eval z p := by
   have h : (fun z ↦ MvPolynomial.eval z p) =
@@ -249,7 +244,7 @@ theorem IsOptimalMeasure.isDefinite {n : ℕ} {K : Set ℂ} {z₀ : ℂ} {μ : M
     (P.roots.toFinset_card_le.trans P.card_roots')).trans hPn
   have hμZ : ∀ᵐ z ∂μ, z ∈ Z := by
     have h1 := (lintegral_eq_zero_iff ((hV _ hp).eNorm.measurable.pow_const 2)).1 h0
-    filter_upwards [h1, show ∀ᵐ z ∂μ, z ∈ K from hμ.1.2] with z hz hzK
+    filter_upwards [h1, ae_mem_of_mem_probOn hμ.1] with z hz hzK
     have hz' : P.eval z = 0 := by simpa using hz
     simp [hZ, hzK, hP0, hz']
   set c : ℂ := (∏ ζ ∈ Z, (z₀ - ζ))⁻¹ with hc
@@ -267,7 +262,7 @@ theorem IsOptimalMeasure.isDefinite {n : ℕ} {K : Set ℂ} {z₀ : ℂ} {μ : M
       rw [Finset.prod_eq_zero hz (sub_self z), mul_zero]
     simp [this]
   have htop : christoffel (polyFun ℂ n) μ z₀ = ∞ := by
-    refine top_unique (le_iSup₂_of_le q (hmem Z c hZn) (le_iSup_of_le hq1 ?_))
+    refine top_unique (le_trans ?_ (inv_sqInt_le_christoffel (hmem Z c hZn) hq1))
     rw [hq0, ENNReal.inv_zero]
   -- `K` has at least `n + 1` points
   obtain ⟨A, hAK, hA⟩ : ∃ A : Finset ℂ, ↑A ⊆ K ∧ A.card = n + 1 := by
@@ -293,7 +288,7 @@ theorem IsOptimalMeasure.isDefinite {n : ℕ} {K : Set ℂ} {z₀ : ℂ} {μ : M
     · simp only [hν, smul_apply, FunLike.coe_sum, Finset.sum_apply, smul_eq_mul]
       rw [Finset.sum_eq_zero fun a ha ↦ ?_, mul_zero]
       simp [ha]
-  have hνK : ν ∈ probOn K := ⟨hνA.1, measure_mono_null (compl_subset_compl.2 hAK) hνA.2⟩
+  have hνK : ν ∈ probOn K := probOn_mono hAK hνA
   have hνdef : IsDefinite (polyFun ℂ n) ν := by
     intro f hf hf0
     obtain ⟨F, hF, rfl⟩ := mem_polyFun_iff.1 hf
@@ -311,30 +306,26 @@ theorem IsOptimalMeasure.isDefinite {n : ℕ} {K : Set ℂ} {z₀ : ℂ} {μ : M
   rw [htop, he.christoffel_eq hV hAc hνA] at hle
   exact ENNReal.ofReal_ne_top (top_unique hle)
 
-omit [RCLike 𝕜] [TopologicalSpace E] [T2Space E] [BorelSpace E] in
-/-- The integral of `|f|²` for a combination of two point masses. -/
-private theorem sqInt_two_dirac {F : Type*} [NormedAddCommGroup F] [MeasurableSingletonClass E]
-    (a b : ℝ≥0∞) (x y : E) (f : E → F) :
-    ∫⁻ z, ‖f z‖ₑ ^ 2 ∂(a • Measure.dirac x + b • Measure.dirac y) =
-      a * ‖f x‖ₑ ^ 2 + b * ‖f y‖ₑ ^ 2 := by
-  simp [lintegral_add_measure, lintegral_smul_measure]
-
 omit [TopologicalSpace E] [T2Space E] [BorelSpace E] in
+/-- The integral of `|f|²` for a combination of two point masses. -/
 private theorem sqInt_two_dirac_ofReal [MeasurableSingletonClass E] {a b : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) (x y : E) (f : E → ℂ) :
     sqInt (ENNReal.ofReal a • Measure.dirac x + ENNReal.ofReal b • Measure.dirac y) f =
       ENNReal.ofReal (a * ‖f x‖ ^ 2 + b * ‖f y‖ ^ 2) := by
-  rw [sqInt, sqInt_two_dirac, ENNReal.ofReal_add (by positivity) (by positivity),
-    ENNReal.ofReal_mul ha, ENNReal.ofReal_mul hb, ENNReal.ofReal_pow (norm_nonneg _),
-    ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, ofReal_norm]
+  simp only [sqInt, lintegral_add_measure, lintegral_smul_measure, lintegral_dirac, smul_eq_mul]
+  rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul ha,
+    ENNReal.ofReal_mul hb, ENNReal.ofReal_pow (norm_nonneg _), ENNReal.ofReal_pow (norm_nonneg _),
+    ofReal_norm, ofReal_norm]
 
 omit [TopologicalSpace E] [T2Space E] [BorelSpace E] in
+/-- Two point masses on `K` with total mass `1` give a probability measure on `K`. -/
 private theorem two_dirac_mem_probOn [MeasurableSingletonClass E] {a b : ℝ≥0∞} (hab : a + b = 1)
     {x y : E} (hx : x ∈ K) (hy : y ∈ K) :
     a • Measure.dirac x + b • Measure.dirac y ∈ probOn K := by
   refine ⟨⟨by simpa using hab⟩, ?_⟩
   simp [hx, hy]
 
+/-- The polynomials of degree at most `1` are the affine functions. -/
 private theorem mem_polyFun_one {q : ℂ → ℂ} (hq : q ∈ polyFun ℂ 1) :
     ∃ α β : ℂ, q = fun z ↦ α + β * z := by
   obtain ⟨p, hp, rfl⟩ := mem_polyFun_iff.1 hq
@@ -397,10 +388,8 @@ theorem exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure :
     rw [this]
     exact le_add_of_nonneg_right (by positivity)
   have hsup : supNorm seg (fun z : ℂ ↦ z / 2) ≤ ENNReal.ofReal (1 / 2) := by
-    refine iSup₂_le fun z hz ↦ ?_
+    refine supNorm_le_ofReal fun z hz ↦ ?_
     obtain ⟨t, ht, rfl⟩ := hz
-    rw [← ofReal_norm]
-    refine ENNReal.ofReal_le_ofReal ?_
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_ofNat]
     exact div_le_div_of_nonneg_right (abs_le.2 ht) (by norm_num)
   have hext : IsExtremalPoly (polyFun ℂ 1) seg 2 (fun z ↦ z / 2) := by
@@ -408,7 +397,7 @@ theorem exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure :
     obtain ⟨α, β, rfl⟩ := mem_polyFun_one hq
     by_contra! hlt
     have hb : ∀ z ∈ seg, ‖α + β * z‖ < 1 / 2 := fun z hz ↦ by
-      have := (le_iSup₂ (f := fun w (_ : w ∈ seg) ↦ ‖α + β * w‖ₑ) z hz).trans_lt hlt
+      have := (enorm_le_supNorm hz fun w ↦ α + β * w).trans_lt hlt
       rwa [← ofReal_norm, ENNReal.ofReal_lt_ofReal_iff (by norm_num)] at this
     have h1 := hb 1 (by simpa using hseg 1 (by norm_num) le_rfl)
     have h2 := hb (-1) (by simpa using hseg (-1) le_rfl (by norm_num))
@@ -424,7 +413,8 @@ theorem exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure :
     (hopt.of_isExtremalPoly (fun f hf ↦ continuous_of_mem_polyFun hf)
     (isCompact_Icc.image Complex.continuous_ofReal) hext).2
   have h1 : ENNReal.ofReal (1 / 2) ≤ supNorm seg (fun z : ℂ ↦ z / 2) := by
-    refine le_iSup₂_of_le (1 : ℂ) (by simpa using hseg 1 (by norm_num) le_rfl) ?_
+    refine le_trans ?_ (enorm_le_supNorm (by simpa using hseg 1 (by norm_num) le_rfl :
+      (1 : ℂ) ∈ seg) _)
     rw [← ofReal_norm]
     norm_num
   rw [le_antisymm hsup h1, hsqP, ← ENNReal.ofReal_pow (by norm_num),
@@ -440,6 +430,7 @@ theorem exists_isPredictionPoly_isExtremalPoly_not_isOptimalMeasure :
 @[expose] noncomputable def exampleMeasure : Measure (Fin 2 → ℂ) :=
   (1 / 4 : ℝ≥0∞) • Measure.dirac ![-1, 0] + (3 / 4 : ℝ≥0∞) • Measure.dirac ![1, 0]
 
+/-- The polynomials of degree at most `1` in two variables are the functions `α + β x + γ y`. -/
 private theorem mem_mvPolyFun_two_one {q : (Fin 2 → ℂ) → ℂ} :
     q ∈ mvPolyFun ℂ 2 1 ↔ ∃ α β γ : ℂ, q = fun z ↦ α + β * z 0 + γ * z 1 := by
   rw [mem_mvPolyFun_iff]
@@ -474,17 +465,20 @@ private theorem mem_mvPolyFun_two_one {q : (Fin 2 → ℂ) → ℂ} :
     refine (MvPolynomial.totalDegree_add _ _).trans (max_le ?_ (h _ _))
     exact (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) (h _ _))
 
+/-- The weights of `exampleMeasure`, written as values of `ENNReal.ofReal`. -/
 private theorem exampleMeasure_eq : exampleMeasure =
     ENNReal.ofReal (1 / 4) • Measure.dirac ![-1, 0] +
       ENNReal.ofReal (3 / 4) • Measure.dirac ![1, 0] := by
   simp [exampleMeasure, ENNReal.ofReal_div_of_pos]
 
+/-- The integral `∫ |f|² dμ` for the measure of Example 1.1. -/
 private theorem sqInt_exampleMeasure (f : (Fin 2 → ℂ) → ℂ) :
     sqInt exampleMeasure f =
       ENNReal.ofReal (1 / 4 * ‖f ![-1, 0]‖ ^ 2 + 3 / 4 * ‖f ![1, 0]‖ ^ 2) := by
   rw [exampleMeasure_eq]
   exact sqInt_two_dirac_ofReal (by norm_num) (by norm_num) _ _ f
 
+/-- For the admissible polynomials `-2t + (1/2 + t) x + γ y` the integral is `1/4 + 3 |t|²`. -/
 private theorem sqInt_exampleMeasure_affine (t γ : ℂ) :
     sqInt exampleMeasure (fun z ↦ -2 * t + (1 / 2 + t) * z 0 + γ * z 1) =
       ENNReal.ofReal (1 / 4 + 3 * ‖t‖ ^ 2) := by
@@ -549,12 +543,11 @@ theorem isOptimalMeasure_exampleMeasure :
     isPredictionPoly_exampleMeasure_iff.2 ⟨0, by simp⟩
   refine hP.isOptimalMeasure hprob ?_
   have hsup : supNorm square (fun z : Fin 2 → ℂ ↦ z 0 / 2) = ENNReal.ofReal (1 / 2) := by
-    refine le_antisymm (iSup₂_le fun z hz ↦ ?_) (le_iSup₂_of_le ![1, 0] h1 ?_)
+    refine le_antisymm (supNorm_le_ofReal fun z hz ↦ ?_)
+      (le_trans ?_ (enorm_le_supNorm h1 _))
     · obtain ⟨t, ht, h⟩ := hz 0
       dsimp only at h ⊢
-      rw [← ofReal_norm, ← h]
-      refine ENNReal.ofReal_le_ofReal ?_
-      rw [norm_div, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_ofNat]
+      rw [← h, norm_div, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_ofNat]
       exact div_le_div_of_nonneg_right (abs_le.2 ht) (by norm_num)
     · rw [← ofReal_norm]
       norm_num

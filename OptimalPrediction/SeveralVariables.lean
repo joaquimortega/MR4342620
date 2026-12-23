@@ -5,7 +5,6 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-
 public import OptimalPrediction.Equivalence
 
 /-!
@@ -23,9 +22,11 @@ namespace OptPred
 
 variable {d n : ℕ} {K : Set (Fin d → ℂ)} {z₀ : Fin d → ℂ} {μ : Measure (Fin d → ℂ)}
 
+/-- All the elements of `mvPolyFun ℂ d n` are continuous. -/
 private theorem continuous_mvPolyFun : ∀ p ∈ mvPolyFun ℂ d n, Continuous p :=
   fun _ hp ↦ continuous_of_mem_mvPolyFun hp
 
+/-- Some polynomial takes the value `1` at `z₀`. -/
 private theorem exists_eval_eq_one : ∃ p ∈ mvPolyFun ℂ d n, p z₀ = 1 :=
   ⟨_, one_mem_mvPolyFun d n, rfl⟩
 
@@ -43,7 +44,7 @@ theorem minimal_variance_eq (n : ℕ) (hK : IsCompact K) (hne : K.Nonempty) (z�
 /-- **Theorem 2.2** in `ℂ^d`, first criterion. -/
 theorem isOptimalMeasure_mvPolyFun_iff (hK : IsCompact K) :
     IsOptimalMeasure (mvPolyFun ℂ d n) K z₀ μ ↔ μ ∈ probOn K ∧
-      ∃ P, IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ supNorm K P ^ 2 = sqInt μ P := 
+      ∃ P, IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ supNorm K P ^ 2 = sqInt μ P :=
   isOptimalMeasure_iff_exists continuous_mvPolyFun hK exists_eval_eq_one
 
 /-- **Theorem 2.2** in `ℂ^d`: for an optimal measure every polynomial of extremal growth is a
@@ -51,14 +52,14 @@ prediction polynomial. -/
 theorem isPredictionPoly_of_isExtremalPoly (hK : IsCompact K)
     (hμ : IsOptimalMeasure (mvPolyFun ℂ d n) K z₀ μ) {P : (Fin d → ℂ) → ℂ}
     (hP : IsExtremalPoly (mvPolyFun ℂ d n) K z₀ P) :
-    IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ supNorm K P ^ 2 = sqInt μ P := 
+    IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ supNorm K P ^ 2 = sqInt μ P :=
   hμ.of_isExtremalPoly continuous_mvPolyFun hK hP
 
 /-- **Theorem 2.2** in `ℂ^d`, second criterion, corrected. -/
 theorem isOptimalMeasure_mvPolyFun_iff_isExtremalPoly (hK : IsCompact K) :
     IsOptimalMeasure (mvPolyFun ℂ d n) K z₀ μ ↔ μ ∈ probOn K ∧
       ∃ P, IsPredictionPoly (mvPolyFun ℂ d n) μ z₀ P ∧ IsExtremalPoly (mvPolyFun ℂ d n) K z₀ P ∧
-        ∀ᵐ z ∂μ, ‖P z‖ₑ = supNorm K P := 
+        ∀ᵐ z ∂μ, ‖P z‖ₑ = supNorm K P :=
   isOptimalMeasure_iff_exists_isExtremalPoly continuous_mvPolyFun hK exists_eval_eq_one
 
 /-- **Remark 2.3**: the supports of all the optimal measures are in one real algebraic subset of `K`

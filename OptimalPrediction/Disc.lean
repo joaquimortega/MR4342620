@@ -379,11 +379,6 @@ private lemma norm_inv_conj_lt_one (hz₀ : 1 < ‖z₀‖) : ‖(conj z₀)⁻�
 private lemma ne_zero_of_one_lt_norm (hz₀ : 1 < ‖z₀‖) : z₀ ≠ 0 :=
   norm_pos_iff.1 (one_pos.trans hz₀)
 
-/-- A probability measure on a set is one on every larger set. -/
-private lemma probOn_mono {E : Type*} [MeasurableSpace E] {K L : Set E} (h : K ⊆ L) :
-    probOn K ⊆ probOn L := fun _ hμ ↦
-  ⟨hμ.1, measure_mono_null (compl_subset_compl.2 h) hμ.2⟩
-
 /-- The polar form of `1/conj z₀`. -/
 private lemma polar_inv_conj (hz₀ : z₀ ≠ 0) :
     ((‖z₀‖⁻¹ : ℝ) : ℂ) * Complex.exp (z₀.arg * Complex.I) = (conj z₀)⁻¹ := by

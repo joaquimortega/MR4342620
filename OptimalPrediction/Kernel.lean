@@ -26,10 +26,12 @@ variable {𝕜 E : Type*} [RCLike 𝕜] {V : Submodule 𝕜 (E → 𝕜)} {K : S
   {ι : Type*} [Fintype ι] [DecidableEq ι] {q : ι → E → 𝕜}
 
 omit [TopologicalSpace E] [BorelSpace E] [Fintype ι] in
+/-- The elements of an orthonormal basis of `V` belong to `V`. -/
 private theorem mem_of_isOrthonormalBasis (hq : IsOrthonormalBasis V μ q) (k : ι) : q k ∈ V :=
   hq.span_eq ▸ Submodule.subset_span (mem_range_self k)
 
 omit [TopologicalSpace E] [BorelSpace E] in
+/-- Every element of `V` is a combination of an orthonormal basis. -/
 private theorem exists_coeff (hq : IsOrthonormalBasis V μ q) (hp : p ∈ V) :
     ∃ c : ι → 𝕜, (fun z ↦ ∑ k, c k * q k z) = p := by
   rw [← hq.span_eq, Submodule.mem_span_range_iff_exists_fun] at hp
@@ -37,12 +39,14 @@ private theorem exists_coeff (hq : IsOrthonormalBasis V μ q) (hp : p ∈ V) :
   exact ⟨c, funext fun z ↦ by simp [← hc]⟩
 
 omit [TopologicalSpace E] [BorelSpace E] in
+/-- Every combination of an orthonormal basis belongs to `V`. -/
 private theorem sum_mem_of_isOrthonormalBasis (hq : IsOrthonormalBasis V μ q) (c : ι → 𝕜) :
     (fun z ↦ ∑ k, c k * q k z) ∈ V := by
   have : (fun z ↦ ∑ k, c k * q k z) = ∑ k, c k • q k := by ext z; simp
   rw [this]
   exact V.sum_mem fun k _ ↦ V.smul_mem _ (mem_of_isOrthonormalBasis hq k)
 
+/-- Parseval: `∫ |∑ cₖ qₖ|² dμ = ∑ |cₖ|²`. -/
 private theorem sqInt_sum (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K) (hμ : μ ∈ probOn K)
     (hq : IsOrthonormalBasis V μ q) (c : ι → 𝕜) :
     sqInt μ (fun z ↦ ∑ k, c k * q k z) = ENNReal.ofReal (∑ k, ‖c k‖ ^ 2) := by
@@ -52,6 +56,7 @@ private theorem sqInt_sum (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K) (h
   simp [dotProduct, RCLike.conj_mul]
 
 omit [MeasurableSpace E] [TopologicalSpace E] [BorelSpace E] [DecidableEq ι] in
+/-- On the diagonal the kernel is `∑ |qₖ(z)|²`. -/
 private theorem bergmanKernel_self (q : ι → E → 𝕜) (z : E) :
     bergmanKernel q z z = ((∑ k, ‖q k z‖ ^ 2 : ℝ) : 𝕜) := by
   simp [bergmanKernel, RCLike.conj_mul]
@@ -66,12 +71,14 @@ private theorem kernel_div_eq (q : ι → E → 𝕜) (z₀ : E) :
   exact Finset.sum_congr rfl fun k _ ↦ by ring
 
 omit [MeasurableSpace E] [TopologicalSpace E] [BorelSpace E] [DecidableEq ι] in
+/-- The normalized kernel takes the value `1` at `z₀`. -/
 private theorem sum_conj_div_mul (z₀ : E) (hS : ∑ k, ‖q k z₀‖ ^ 2 ≠ 0) :
     ∑ k, conj (q k z₀) / ((∑ k, ‖q k z₀‖ ^ 2 : ℝ) : 𝕜) * q k z₀ = 1 := by
   simp_rw [div_mul_eq_mul_div]
   rw [← Finset.sum_div, ← bergmanKernel, bergmanKernel_self, div_self (by exact_mod_cast hS)]
 
 omit [MeasurableSpace E] [TopologicalSpace E] [BorelSpace E] [DecidableEq ι] in
+/-- The squares of the coefficients of the normalized kernel add up to `1/K(z₀, z₀)`. -/
 private theorem sum_norm_sq_conj_div (z₀ : E) (hS : ∑ k, ‖q k z₀‖ ^ 2 ≠ 0) :
     ∑ k, ‖conj (q k z₀) / ((∑ k, ‖q k z₀‖ ^ 2 : ℝ) : 𝕜)‖ ^ 2 = (∑ k, ‖q k z₀‖ ^ 2)⁻¹ := by
   have h0 : (0 : ℝ) ≤ ∑ k, ‖q k z₀‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _

@@ -46,11 +46,8 @@ theorem ne_ofReal_of_notMem_seg (hx₁ : ∀ i, x i ∈ Icc (-1 : ℝ) 1) (hz₀
 
 /-- A probability measure on points of `[-1, 1]` is a probability measure on the segment. -/
 theorem probOn_range_subset_probOn_seg (hx₁ : ∀ i, x i ∈ Icc (-1 : ℝ) 1) :
-    probOn (range fun i ↦ (x i : ℂ)) ⊆ probOn seg := by
-  intro ν hν
-  refine ⟨hν.1, measure_mono_null (compl_subset_compl.2 ?_) hν.2⟩
-  rintro _ ⟨i, rfl⟩
-  exact ⟨x i, hx₁ i, rfl⟩
+    probOn (range fun i ↦ (x i : ℂ)) ⊆ probOn seg :=
+  probOn_mono <| range_subset_iff.2 fun i ↦ ⟨x i, hx₁ i, rfl⟩
 
 /-! ### The Lagrange polynomials -/
 

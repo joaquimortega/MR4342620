@@ -13,13 +13,6 @@ import TauCeti.Analysis.Convex.Caratheodory
 
 The minimax theorem is applied to the convex hull of the Gram matrices of the point masses, a
 compact convex set in a space of finite dimension.
-
-## Implementation notes
-
-For a basis `b` of `V` the function `F(G, c) = Re(c* G c)` replaces `f(μ, p) = ∫|p|² dμ`: the
-minimax theorem is applied to `F` on the convex hull `Y` of the matrices `gram b δ_x`, `x ∈ K`, and
-the affine set `X` of the coefficients of the `p ∈ V` with `p(z₀) = 1`. As `X` is not compact,
-`Sion.exists_lt_iInf_of_lt_iInf_of_finite` is used with a finite subcover of the compact set `Y`.
 -/
 
 public section
@@ -48,7 +41,7 @@ theorem gram_mem_convexHull {ι : Type*} [Finite ι] {b : ι → E → 𝕜} (hb
   have hmem : ∫ x, Γ x ∂μ ∈ convexHull ℝ (Γ '' K) := by
     refine (convex_convexHull ℝ _).integral_mem (hK.image hΓ).convexHull.isClosed ?_
       (Integrable.of_eval fun i ↦ Integrable.of_eval (hi i))
-    filter_upwards [show ∀ᵐ z ∂μ, z ∈ K from hμ.2] with z hz
+    filter_upwards [ae_mem_of_mem_probOn hμ] with z hz
     exact subset_convexHull _ _ (mem_image_of_mem Γ hz)
   have h := mem_image_of_mem
     (Matrix.ofLinearEquiv ℝ : (ι → ι → 𝕜) ≃ₗ[ℝ] Matrix ι ι 𝕜).toLinearMap hmem
@@ -125,14 +118,12 @@ private lemma exists_forall_le_re_dotProduct {Y : Set (Matrix ι ι 𝕜)}
 
 end MinimaxStep
 
-private lemma dirac_mem_probOn {x : E} (hx : x ∈ K) : Measure.dirac x ∈ probOn K :=
-  ⟨inferInstance, by simp [hx]⟩
-
 section GramHull
 
 variable {ι : Type*} [Fintype ι] {b : ι → E → 𝕜}
 
 omit [Fintype ι] [T2Space E] [BorelSpace E] in
+/-- The Gram matrix of the point mass at `x` depends continuously on `x`. -/
 private lemma continuous_gram_dirac [MeasurableSingletonClass E] (hb : ∀ i, Continuous (b i)) :
     Continuous fun x ↦ gram b (Measure.dirac x) := by
   refine continuous_matrix fun i j ↦ ?_
@@ -179,11 +170,7 @@ private lemma exists_forall_sq_le_sqInt (hV : ∀ p ∈ V, Continuous p) (hK : I
   have hP (c) : P c = fun z ↦ ∑ i, c i * b i z := by
     ext z
     simp [P, b, B.equivFun_symm_apply]
-  have hfin : supNorm K p₀ ≠ ∞ := by
-    obtain ⟨C, hC⟩ := (hK.image (hV _ hp.1)).isBounded.exists_norm_le
-    refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := C)) (iSup₂_le fun z hz ↦ ?_)
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hC _ (mem_image_of_mem _ hz))
+  have hfin : supNorm K p₀ ≠ ∞ := supNorm_ne_top hK (hV _ hp.1)
   obtain ⟨G, hG, h⟩ := exists_forall_le_re_dotProduct
     (Y := convexHull ℝ ((fun x ↦ gram b (Measure.dirac x)) '' K))
     (hK.image (continuous_gram_dirac hb)).convexHull (convex_convexHull _ _)
@@ -197,9 +184,7 @@ private lemma exists_forall_sq_le_sqInt (hV : ∀ p ∈ V, Continuous p) (hK : I
       rw [re_dotProduct_gram_mulVec hb hK (dirac_mem_probOn hx), integral_dirac,
         ← congrFun (hP c) x]
       have h1 : supNorm K p₀ ≤ ENNReal.ofReal ‖P c x‖ :=
-        (hp.2.2 _ (hPV c) hc).trans (iSup₂_le fun z hz ↦ by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal (hmax hz))
+        (hp.2.2 _ (hPV c) hc).trans (supNorm_le_ofReal fun z hz ↦ hmax hz)
       gcongr
       exact ENNReal.toReal_le_of_le_ofReal (norm_nonneg _) h1
   obtain ⟨ν, hν, rfl, hs⟩ := exists_gram_eq_of_mem_convexHull hG

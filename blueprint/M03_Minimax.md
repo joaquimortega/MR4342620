@@ -10,3 +10,7 @@ Let `b` be a basis of `V` indexed by `ι = Fin N`, `Γ(x) = gram b δ_x = (conj 
 6. **Conclusion** (`exists_christoffel_eq_growth_sq`). By 3, `G₀ = gram b ν`, so `sqInt ν p ≥ m` for all admissible `p` and `christoffel V ν z₀ ≤ 1/m = growth²`; with `growth_sq_le_christoffel` there is equality. If no `p ∈ V` has `p(z₀) = 1`, both are `0` for `ν = δ_x`, `x ∈ K`.
 7. `iInf_christoffel_eq_growth_sq`, `exists_isOptimalMeasure`: 6 and `growth_sq_le_christoffel`.
 8. `isOptimalMeasure_iff_christoffel_eq`: 7. (If `K = ∅` there are no probability measures on `K`.)
+
+## Implementation notes
+* For a basis `b` of `V` the function `F(G, c) = Re(c* G c)` replaces `f(μ, p) = ∫|p|² dμ`: the minimax theorem is applied to `F` on the convex hull `Y` of the matrices `gram b δ_x`, `x ∈ K`, and the affine set `X` of the coefficients of the `p ∈ V` with `p(z₀) = 1`. As `X` is not compact, `Sion.exists_lt_iInf_of_lt_iInf_of_finite` is used with a finite subcover of the compact set `Y`.
+* Steps 4 to 6 are the private lemmas `exists_forall_le_re_dotProduct` (minimax), `convexOn_re_dotProduct` and `exists_forall_sq_le_sqInt`.

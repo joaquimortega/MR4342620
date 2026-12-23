@@ -13,13 +13,6 @@ import TauCeti.RingTheory.MvPolynomial.Finrank
 
 The several forms of (1), (2) and (9), existence of the extremal and of the prediction polynomials,
 and the Gram matrix.
-
-## Implementation notes
-
-* The attained minima are both instances of `exists_min`: the nearest point of the range of a linear
-  map from `V` to `C(K, 𝕜)`, respectively to `L²(μ)`.
-* `finrank_mvPolyFun` is `TauCeti.finrank_restrictTotalDegree` transported along the injective map
-  from polynomials to functions.
 -/
 
 public section
@@ -31,40 +24,49 @@ namespace OptPred
 
 /-! ### Polynomials -/
 
+/-- The elements of `polyFun 𝕜 n` are the evaluations of the polynomials of degree at most `n`. -/
 theorem mem_polyFun_iff {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} {f : 𝕜 → 𝕜} :
     f ∈ polyFun 𝕜 n ↔ ∃ p : 𝕜[X], p.natDegree ≤ n ∧ f = fun z ↦ p.eval z := by
   simp only [polyFun, Submodule.mem_map, Polynomial.mem_degreeLE,
     ← Polynomial.natDegree_le_iff_degree_le]
   exact exists_congr fun p ↦ and_congr_right fun _ ↦ eq_comm
 
+/-- The elements of `mvPolyFun 𝕜 d n` are the evaluations of the polynomials of total degree at most
+`n` in `d` variables. -/
 theorem mem_mvPolyFun_iff {𝕜 : Type*} [RCLike 𝕜] {d n : ℕ} {f : (Fin d → 𝕜) → 𝕜} :
     f ∈ mvPolyFun 𝕜 d n ↔
       ∃ p : MvPolynomial (Fin d) 𝕜, p.totalDegree ≤ n ∧ f = fun z ↦ MvPolynomial.eval z p := by
   simp only [mvPolyFun, Submodule.mem_map, MvPolynomial.mem_restrictTotalDegree]
   exact exists_congr fun p ↦ and_congr_right fun _ ↦ eq_comm
 
+/-- The polynomials of degree at most `n` form a finite-dimensional space. -/
 instance {𝕜 : Type*} [RCLike 𝕜] (n : ℕ) : FiniteDimensional 𝕜 (polyFun 𝕜 n) := by
   have : FiniteDimensional 𝕜 (Polynomial.degreeLE 𝕜 n) := by
     rw [Polynomial.degreeLE_eq_span_X_pow]
     exact FiniteDimensional.span_finset 𝕜 _
   exact Module.Finite.map _ _
 
+/-- The polynomials of total degree at most `n` in `d` variables form a finite-dimensional space. -/
 instance {𝕜 : Type*} [RCLike 𝕜] (d n : ℕ) : FiniteDimensional 𝕜 (mvPolyFun 𝕜 d n) :=
   Module.Finite.map (MvPolynomial.restrictTotalDegree (Fin d) 𝕜 n) _
 
+/-- A polynomial function of one variable is continuous. -/
 theorem continuous_of_mem_polyFun {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} {f : 𝕜 → 𝕜}
     (hf : f ∈ polyFun 𝕜 n) : Continuous f := by
   obtain ⟨p, -, rfl⟩ := mem_polyFun_iff.1 hf
   exact p.continuous
 
+/-- A polynomial function of several variables is continuous. -/
 theorem continuous_of_mem_mvPolyFun {𝕜 : Type*} [RCLike 𝕜] {d n : ℕ} {f : (Fin d → 𝕜) → 𝕜}
     (hf : f ∈ mvPolyFun 𝕜 d n) : Continuous f := by
   obtain ⟨p, -, rfl⟩ := mem_mvPolyFun_iff.1 hf
   exact p.continuous_eval
 
+/-- The constant `1` is a polynomial of degree at most `n`. -/
 theorem one_mem_polyFun {𝕜 : Type*} [RCLike 𝕜] (n : ℕ) : (fun _ ↦ 1) ∈ polyFun 𝕜 n :=
   mem_polyFun_iff.2 ⟨1, by simp, by simp⟩
 
+/-- The constant `1` is a polynomial of total degree at most `n`. -/
 theorem one_mem_mvPolyFun {𝕜 : Type*} [RCLike 𝕜] (d n : ℕ) : (fun _ ↦ 1) ∈ mvPolyFun 𝕜 d n :=
   mem_mvPolyFun_iff.2 ⟨1, by simp, by simp⟩
 
@@ -95,6 +97,7 @@ variable {𝕜 E : Type*} [RCLike 𝕜] {V : Submodule 𝕜 (E → 𝕜)} {K : S
 
 /-! ### Homogeneity -/
 
+/-- The supremum norm is homogeneous. -/
 private theorem supNorm_smul (K : Set E) (c : 𝕜) (p : E → 𝕜) :
     supNorm K (c • p) = ‖c‖ₑ * supNorm K p := by
   simp only [supNorm, Pi.smul_apply, smul_eq_mul, eNorm_mul, ENNReal.mul_iSup]
@@ -111,6 +114,60 @@ private theorem iSup_inv_eq_iSup_div (F : (E → 𝕜) → ℝ≥0∞) {k : ℕ}
   have ha : ‖p z₀‖ₑ ≠ 0 := by simpa using h0
   rw [hF, eNorm_inv h0, ← ENNReal.inv_pow,
     ENNReal.mul_inv (Or.inl (by simp)) (Or.inl (by simp [ha])), inv_inv, div_eq_mul_inv]
+
+/-! ### The supremum norm and the two values -/
+
+section General
+
+/-- The value of `p` at a point of `K` is at most the supremum norm. -/
+theorem enorm_le_supNorm {z : E} (hz : z ∈ K) (p : E → 𝕜) : ‖p z‖ₑ ≤ supNorm K p :=
+  le_iSup₂ (f := fun z (_ : z ∈ K) ↦ ‖p z‖ₑ) z hz
+
+/-- A bound for `‖p‖` on `K` is a bound for the supremum norm. -/
+theorem supNorm_le_ofReal {C : ℝ} (h : ∀ z ∈ K, ‖p z‖ ≤ C) : supNorm K p ≤ ENNReal.ofReal C :=
+  iSup₂_le fun z hz ↦ by
+    rw [← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (h z hz)
+
+/-- A continuous function has a finite supremum norm on a compact set. -/
+theorem supNorm_ne_top [TopologicalSpace E] (hK : IsCompact K) (hp : Continuous p) :
+    supNorm K p ≠ ∞ := by
+  obtain ⟨C, hC⟩ := (hK.image hp).isBounded.exists_norm_le
+  exact ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := C))
+    (supNorm_le_ofReal fun z hz ↦ hC _ (mem_image_of_mem _ hz))
+
+/-- Each admissible `p` gives a lower bound of the maximal growth. -/
+theorem inv_supNorm_le_growth (hp : p ∈ V) (h1 : p z₀ = 1) :
+    (supNorm K p)⁻¹ ≤ growth V K z₀ :=
+  le_iSup₂_of_le p hp (le_iSup_of_le h1 le_rfl)
+
+/-- Each admissible `p` gives a lower bound of the variance (9). -/
+theorem inv_sqInt_le_christoffel [MeasurableSpace E] {μ : Measure E} (hp : p ∈ V)
+    (h1 : p z₀ = 1) : (sqInt μ p)⁻¹ ≤ christoffel V μ z₀ :=
+  le_iSup₂_of_le p hp (le_iSup_of_le h1 le_rfl)
+
+end General
+
+/-! ### Probability measures on a set -/
+
+section Probability
+
+variable [MeasurableSpace E] {μ : Measure E}
+
+/-- A probability measure on `K` is carried by `K`. -/
+theorem ae_mem_of_mem_probOn (hμ : μ ∈ probOn K) : ∀ᵐ z ∂μ, z ∈ K :=
+  mem_ae_iff.2 hμ.2
+
+/-- A probability measure on a set is one on every larger set. -/
+theorem probOn_mono {L : Set E} (h : K ⊆ L) : probOn K ⊆ probOn L := fun _ hμ ↦
+  ⟨hμ.1, measure_mono_null (compl_subset_compl.2 h) hμ.2⟩
+
+/-- The point mass at a point of `K` is a probability measure on `K`. -/
+theorem dirac_mem_probOn [MeasurableSingletonClass E] {x : E} (hx : x ∈ K) :
+    Measure.dirac x ∈ probOn K :=
+  ⟨inferInstance, by simp [hx]⟩
+
+end Probability
 
 /-! ### Growth -/
 
@@ -153,16 +210,18 @@ theorem growth_sq_eq (V : Submodule 𝕜 (E → 𝕜)) (K : Set E) (z₀ : E) :
     growth V K z₀ ^ 2 = ⨆ p ∈ V, ⨆ _ : p z₀ = 1, (supNorm K p ^ 2)⁻¹ := by
   simp only [growth, ENNReal.inv_pow, ENNReal.iSup_pow_of_ne_zero two_ne_zero]
 
+/-- A polynomial of extremal growth attains the maximal growth. -/
 theorem IsExtremalPoly.growth_eq (hp : IsExtremalPoly V K z₀ p) :
     growth V K z₀ = (supNorm K p)⁻¹ := le_antisymm
     (iSup₂_le fun q hq ↦ iSup_le fun h ↦ ENNReal.inv_le_inv.2 (hp.2.2 q hq h))
-    (le_iSup₂_of_le p hp.1 (le_iSup_of_le hp.2.1 le_rfl))
+    (inv_supNorm_le_growth hp.1 hp.2.1)
 
+/-- The polynomials of extremal growth are the admissible ones that attain the maximal growth. -/
 theorem isExtremalPoly_iff : IsExtremalPoly V K z₀ p ↔
     p ∈ V ∧ p z₀ = 1 ∧ growth V K z₀ = (supNorm K p)⁻¹ := by
   refine ⟨fun h ↦ ⟨h.1, h.2.1, h.growth_eq⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, fun q hq hq1 ↦ ?_⟩⟩
   rw [← ENNReal.inv_le_inv, ← h3]
-  exact le_iSup₂_of_le q hq (le_iSup_of_le hq1 le_rfl)
+  exact inv_supNorm_le_growth hq hq1
 
 /-- A linear map into a normed space attains the minimum of the norm on the affine hyperplane
 `φ = 1` of a finite-dimensional space. -/
@@ -210,6 +269,7 @@ end Topology
 
 variable [MeasurableSpace E] {μ : Measure E}
 
+/-- The integral `∫ |p|² dμ` is homogeneous of degree two. -/
 private theorem sqInt_smul (μ : Measure E) (c : 𝕜) (p : E → 𝕜) :
     sqInt μ (c • p) = ‖c‖ₑ ^ 2 * sqInt μ p := by
   simp only [sqInt, Pi.smul_apply, smul_eq_mul, eNorm_mul, mul_pow]
@@ -220,10 +280,11 @@ theorem christoffel_eq_iSup_div (V : Submodule 𝕜 (E → 𝕜)) (μ : Measure 
     christoffel V μ z₀ = ⨆ p ∈ V, ‖p z₀‖ₑ ^ 2 / sqInt μ p :=
   iSup_inv_eq_iSup_div (sqInt μ) two_ne_zero (sqInt_smul μ)
 
+/-- A prediction polynomial attains the supremum in (9). -/
 theorem IsPredictionPoly.christoffel_eq (hp : IsPredictionPoly V μ z₀ p) :
     christoffel V μ z₀ = (sqInt μ p)⁻¹ := le_antisymm
     (iSup₂_le fun q hq ↦ iSup_le fun h ↦ ENNReal.inv_le_inv.2 (hp.2.2 q hq h))
-    (le_iSup₂_of_le p hp.1 (le_iSup_of_le hp.2.1 le_rfl))
+    (inv_sqInt_le_christoffel hp.1 hp.2.1)
 
 /-- p. 435: `∫ |P|² dμ = 1/K(z₀, z₀)`. -/
 theorem IsPredictionPoly.sqInt_eq (hp : IsPredictionPoly V μ z₀ p) :
@@ -236,18 +297,20 @@ theorem isPredictionPoly_iff_of_christoffel_eq_top (h : christoffel V μ z₀ = 
   ⟨fun hp ↦ ⟨hp.1, hp.2.1, by rw [hp.sqInt_eq, h, ENNReal.inv_top]⟩,
     fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, fun q _ _ ↦ by simp [h3]⟩⟩
 
+/-- A measure is optimal if and only if it attains the infimum of the variance over `probOn K`. -/
 theorem isOptimalMeasure_iff : IsOptimalMeasure V K z₀ μ ↔
     μ ∈ probOn K ∧ christoffel V μ z₀ = ⨅ ν ∈ probOn K, christoffel V ν z₀ :=
   ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, le_antisymm (le_iInf₂ h2) (iInf₂_le μ h1)⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun ν hν ↦ h2 ▸ iInf₂_le ν hν⟩⟩
 
+/-- For a probability measure on `K`, `∫ |p|² dμ ≤ ‖p‖_K²`. -/
 theorem sqInt_le_supNorm_sq (hμ : μ ∈ probOn K) (p : E → 𝕜) : sqInt μ p ≤ supNorm K p ^ 2 := by
   have := hμ.1
   calc sqInt μ p ≤ ∫⁻ _, supNorm K p ^ 2 ∂μ := by
         refine lintegral_mono_ae ?_
-        filter_upwards [show ∀ᵐ z ∂μ, z ∈ K from hμ.2] with z hz
+        filter_upwards [ae_mem_of_mem_probOn hμ] with z hz
         gcongr
-        exact le_iSup₂ (f := fun z (_ : z ∈ K) ↦ ‖p z‖ₑ) z hz
+        exact enorm_le_supNorm hz p
     _ = supNorm K p ^ 2 := by simp
 
 /-- p. 437: the maximum of `∫ |p|² dμ` over the probability measures on `K` is `‖p‖_K²`. -/
@@ -255,8 +318,7 @@ theorem iSup_sqInt_eq [MeasurableSingletonClass E] (K : Set E) (p : E → 𝕜) 
     ⨆ μ ∈ probOn K, sqInt μ p = supNorm K p ^ 2 := by
   refine le_antisymm (iSup₂_le fun μ hμ ↦ sqInt_le_supNorm_sq hμ p) ?_
   have h : ∀ z ∈ K, ‖p z‖ₑ ^ 2 ≤ ⨆ μ ∈ probOn K, sqInt μ p := fun z hz ↦ by
-    refine le_iSup₂_of_le (Measure.dirac z) ⟨inferInstance, ?_⟩ (by simp [sqInt])
-    simp [hz]
+    exact le_iSup₂_of_le (Measure.dirac z) (dirac_mem_probOn hz) (by simp [sqInt])
   have h2 : supNorm K p ≤ (⨆ μ ∈ probOn K, sqInt μ p) ^ ((2 : ℝ)⁻¹) := by
     refine iSup₂_le fun z hz ↦ ?_
     rw [ENNReal.le_rpow_inv_iff (by norm_num)]
@@ -275,12 +337,16 @@ section Topology
 variable [TopologicalSpace E] [BorelSpace E]
 
 omit [BorelSpace E] in
+/-- A continuous function is bounded almost everywhere for a probability measure on a compact set.
+-/
 private theorem exists_ae_norm_le (hK : IsCompact K) (hμ : μ ∈ probOn K) (hp : Continuous p) :
     ∃ C, ∀ᵐ z ∂μ, ‖p z‖ ≤ C := by
   obtain ⟨C, hC⟩ := (hK.image hp).isBounded.exists_norm_le
   refine ⟨C, ?_⟩
-  filter_upwards [show ∀ᵐ z ∂μ, z ∈ K from hμ.2] with z hz using hC _ ⟨z, hz, rfl⟩
+  filter_upwards [ae_mem_of_mem_probOn hμ] with z hz using hC _ ⟨z, hz, rfl⟩
 
+/-- For continuous `p` and `q`, the product `conj p * q` is integrable for every probability measure
+on a compact set. -/
 theorem integrable_mul_of_continuous (hK : IsCompact K) (hμ : μ ∈ probOn K) (hp : Continuous p)
     (hq : Continuous q) : Integrable (fun z ↦ conj (p z) * q z) μ := by
   have := hμ.1
@@ -292,6 +358,7 @@ theorem integrable_mul_of_continuous (hK : IsCompact K) (hμ : μ ∈ probOn K) 
   rw [norm_mul, RCLike.norm_conj]
   exact mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
 
+/-- For continuous `p`, `sqInt μ p` is the real integral of `‖p‖²`. -/
 theorem sqInt_eq_ofReal (hK : IsCompact K) (hμ : μ ∈ probOn K) (hp : Continuous p) :
     sqInt μ p = ENNReal.ofReal (∫ z, ‖p z‖ ^ 2 ∂μ) := by
   have := hμ.1
@@ -374,6 +441,8 @@ theorem isDefinite_iff_det_gram {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 variable [FiniteDimensional 𝕜 V]
 
+/-- There is a prediction polynomial for every probability measure on a compact set, definite or
+not. -/
 theorem exists_isPredictionPoly (hV : ∀ p ∈ V, Continuous p) (hK : IsCompact K)
     (hμ : μ ∈ probOn K) (h1 : ∃ p ∈ V, p z₀ = 1) : ∃ p, IsPredictionPoly V μ z₀ p := by
   have := hμ.1
