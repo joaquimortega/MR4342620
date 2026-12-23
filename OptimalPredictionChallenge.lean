@@ -259,7 +259,7 @@ public section
 
 open MeasureTheory Set Polynomial
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate
 
 namespace OptPred
 
@@ -434,7 +434,7 @@ public section
 
 open MeasureTheory Set
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate Matrix
 
 namespace OptPred
 
@@ -666,6 +666,44 @@ end
 end
 
 run_cmd do
+  let source := `OptimalPrediction.Nodes
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set
+
+open scoped ENNReal ComplexConjugate Polynomial
+
+namespace OptPred
+
+variable {n : ℕ} {z₀ : ℂ} {x : Fin (n + 1) → ℝ} {w : Fin (n + 1) → ℝ} {μ : Measure ℂ}
+
+/-- **Lemma 3.1** (Hoel–Levine): among the probability measures on the points `x_i` the one with the
+weights (14) is the only one that minimizes the variance. -/
+theorem isOptimalMeasure_range_iff (hx : Function.Injective x) (hz₀ : ∀ i, z₀ ≠ x i) :
+    IsOptimalMeasure (polyFun ℂ n) (range fun i ↦ (x i : ℂ)) z₀ μ ↔
+      μ = nodeMeasure x (optWeight x z₀) := by
+  sorry
+
+/-- **Lemma 3.3.** With the normalization `p(z₀) = 1` the prediction polynomial of the measure with
+optimal weights is `Λ(z₀)⁻¹ ∑ sgn(ℓ_i(z₀)) ℓ_i`. -/
+theorem isPredictionPoly_nodeMeasure_iff (hx : Function.Injective x) (hz₀ : ∀ i, z₀ ≠ x i)
+    {p : ℂ → ℂ} :
+    IsPredictionPoly (polyFun ℂ n) (nodeMeasure x (optWeight x z₀)) z₀ p ↔
+      p = fun z ↦ (signPoly x z₀).eval z / lebesgueFun x z₀ := by
+  sorry
+
+end OptPred
+
+end
+
+end
+
+run_cmd do
   let source := `OptimalPrediction.Interval
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -688,21 +726,6 @@ theorem ncard_interior_le {p : ℂ[X]} (hp : p.natDegree ≤ n) (hp₀ : p.natDe
     (h : ∀ t ∈ Icc (-1 : ℝ) 1, ‖p.eval (t : ℂ)‖ ≤ 1) :
     {t ∈ Ioo (-1 : ℝ) 1 | ‖p.eval (t : ℂ)‖ = 1}.Finite ∧
       {t ∈ Ioo (-1 : ℝ) 1 | ‖p.eval (t : ℂ)‖ = 1}.ncard ≤ n - 1 := by
-  sorry
-
-/-- **Lemma 3.1** (Hoel–Levine): among the probability measures on the points `x_i` the one with the
-weights (14) is the only one that minimizes the variance. -/
-theorem isOptimalMeasure_range_iff (hx : Function.Injective x) (hz₀ : ∀ i, z₀ ≠ x i) :
-    IsOptimalMeasure (polyFun ℂ n) (range fun i ↦ (x i : ℂ)) z₀ μ ↔
-      μ = nodeMeasure x (optWeight x z₀) := by
-  sorry
-
-/-- **Lemma 3.3.** With the normalization `p(z₀) = 1` the prediction polynomial of the measure with
-optimal weights is `Λ(z₀)⁻¹ ∑ sgn(ℓ_i(z₀)) ℓ_i`. -/
-theorem isPredictionPoly_nodeMeasure_iff (hx : Function.Injective x) (hz₀ : ∀ i, z₀ ≠ x i)
-    {p : ℂ → ℂ} :
-    IsPredictionPoly (polyFun ℂ n) (nodeMeasure x (optWeight x z₀)) z₀ p ↔
-      p = fun z ↦ (signPoly x z₀).eval z / lebesgueFun x z₀ := by
   sorry
 
 /-- **Remark 3.2.** The Lebesgue function at `z₀` is at least the maximal growth, with equality
@@ -753,6 +776,70 @@ end
 end
 
 run_cmd do
+  let source := `OptimalPrediction.QPoly
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Polynomial
+
+open scoped ENNReal ComplexConjugate
+
+namespace OptPred
+
+variable {a : ℝ} {n : ℕ}
+
+/-- **Lemma 4.1**: the squared modulus of the polynomial of degree two on the real line. -/
+theorem norm_sq_signPoly_two (ha : a ≠ 0) (t : ℝ) :
+    ‖(signPoly ![-1, 0, 1] (a * Complex.I)).eval (t : ℂ)‖ ^ 2 =
+      1 + (|a| + √(a ^ 2 + 1)) ^ 2 / (a ^ 2 + 1) * (t ^ 2 * (t ^ 2 - 1)) := by
+  sorry
+
+/-- Section 4.2: in degree two the support of the optimal measure is `-1, 0, 1`. -/
+theorem isOptimalMeasure_two (ha : a ≠ 0) :
+    IsOptimalMeasure (polyFun ℂ 2) seg (a * Complex.I)
+      (nodeMeasure ![-1, 0, 1] (optWeight ![-1, 0, 1] (a * Complex.I))) := by
+  sorry
+
+/-- **Lemma 4.3**: `Q_n` in terms of the Chebyshev polynomials `T_{n-1}` and `U_{n-2}`. -/
+theorem QPoly_eq (a : ℝ) (hn : 1 ≤ n) :
+    QPoly a n = C ((√(a ^ 2 + 1) : ℂ)⁻¹) * (-(C (a : ℂ) * X + C Complex.I) *
+      Chebyshev.T ℂ (n - 1) + C (√(a ^ 2 + 1) : ℂ) * (1 - X ^ 2) * Chebyshev.U ℂ (n - 2)) := by
+  sorry
+
+/-- **Lemma 4.4**: `R_n` in terms of the Chebyshev polynomials `U_{n-1}` and `T_n`. -/
+theorem RPoly_eq (a : ℝ) (n : ℕ) :
+    RPoly a n = C ((√(a ^ 2 + 1))⁻¹) * (C (√(a ^ 2 + 1)) * X * Chebyshev.U ℝ (n - 1) +
+      C a * Chebyshev.T ℝ n) := by
+  sorry
+
+/-- **Proposition 4.5**: `|Q_n(t)|² - (t² - 1) R_{n-1}(t)² = 1` for real `t`. -/
+theorem norm_sq_QPoly_sub (a : ℝ) (hn : 1 ≤ n) (t : ℝ) :
+    ‖(QPoly a n).eval (t : ℂ)‖ ^ 2 - (t ^ 2 - 1) * (RPoly a (n - 1)).eval t ^ 2 = 1 := by
+  sorry
+
+/-- **Corollary 4.6**: `|Q_n(t)| = 1` exactly at `±1` and at the zeros of `R_{n-1}`. -/
+theorem norm_QPoly_eq_one_iff (a : ℝ) (hn : 1 ≤ n) (t : ℝ) :
+    ‖(QPoly a n).eval (t : ℂ)‖ = 1 ↔ t = -1 ∨ t = 1 ∨ (RPoly a (n - 1)).eval t = 0 := by
+  sorry
+
+/-- **Lemma 4.7**: the zeros of `R_n` are `n` points that interlace the points `cos(kπ/n)`. -/
+theorem exists_zeros_RPoly (ha : 0 < a) (n : ℕ) :
+    ∃ y : Fin n → ℝ, (∀ k : Fin n, y k ∈ Ioo (Real.cos ((k + 1) * Real.pi / n))
+        (Real.cos (k * Real.pi / n))) ∧ StrictAnti y ∧
+      (RPoly a n).roots = Finset.univ.val.map y := by
+  sorry
+
+end OptPred
+
+end
+
+end
+
+run_cmd do
   let source := `OptimalPrediction.Imaginary
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -769,47 +856,7 @@ namespace OptPred
 
 variable {a : ℝ} {n : ℕ}
 
-/-- **Lemma 4.1** -/
-theorem norm_sq_signPoly_two (ha : a ≠ 0) (t : ℝ) :
-    ‖(signPoly ![-1, 0, 1] (a * Complex.I)).eval (t : ℂ)‖ ^ 2 =
-      1 + (|a| + √(a ^ 2 + 1)) ^ 2 / (a ^ 2 + 1) * (t ^ 2 * (t ^ 2 - 1)) := by
-  sorry
-
-/-- Section 4.2: in degree two the support of the optimal measure is `-1, 0, 1`. -/
-theorem isOptimalMeasure_two (ha : a ≠ 0) :
-    IsOptimalMeasure (polyFun ℂ 2) seg (a * Complex.I)
-      (nodeMeasure ![-1, 0, 1] (optWeight ![-1, 0, 1] (a * Complex.I))) := by
-  sorry
-
-/-- **Lemma 4.3** -/
-theorem QPoly_eq (a : ℝ) (hn : 1 ≤ n) :
-    QPoly a n = C ((√(a ^ 2 + 1) : ℂ)⁻¹) * (-(C (a : ℂ) * X + C Complex.I) *
-      Chebyshev.T ℂ (n - 1) + C (√(a ^ 2 + 1) : ℂ) * (1 - X ^ 2) * Chebyshev.U ℂ (n - 2)) := by
-  sorry
-
-/-- **Lemma 4.4** -/
-theorem RPoly_eq (a : ℝ) (n : ℕ) :
-    RPoly a n = C ((√(a ^ 2 + 1))⁻¹) * (C (√(a ^ 2 + 1)) * X * Chebyshev.U ℝ (n - 1) +
-      C a * Chebyshev.T ℝ n) := by
-  sorry
-
-/-- **Proposition 4.5** -/
-theorem norm_sq_QPoly_sub (a : ℝ) (hn : 1 ≤ n) (t : ℝ) :
-    ‖(QPoly a n).eval (t : ℂ)‖ ^ 2 - (t ^ 2 - 1) * (RPoly a (n - 1)).eval t ^ 2 = 1 := by
-  sorry
-
-/-- **Corollary 4.6** -/
-theorem norm_QPoly_eq_one_iff (a : ℝ) (hn : 1 ≤ n) (t : ℝ) :
-    ‖(QPoly a n).eval (t : ℂ)‖ = 1 ↔ t = -1 ∨ t = 1 ∨ (RPoly a (n - 1)).eval t = 0 := by
-  sorry
-
-/-- **Lemma 4.7**: the zeros of `R_n` are `n` points that interlace the points `cos(kπ/n)`. -/
-theorem exists_zeros_RPoly (ha : 0 < a) (n : ℕ) :
-    ∃ y : Fin n → ℝ, (∀ k : Fin n, y k ∈ Ioo (Real.cos ((k + 1) * Real.pi / n))
-        (Real.cos (k * Real.pi / n))) ∧ StrictAnti y ∧
-      (RPoly a n).roots = Finset.univ.val.map y := by
-  sorry
-
+/-- There is exactly one choice of points `±1` and the zeros of `R_{n-1}`. -/
 theorem existsUnique_isRNodes (ha : 0 < a) (hn : 1 ≤ n) :
     ∃! x : Fin (n + 1) → ℝ, IsRNodes a x := by
   sorry
@@ -822,13 +869,13 @@ theorem IsRNodes.eq_of_isRNodes {b : ℝ} (ha : 0 < a) (hb : 0 < b) (hn : 3 ≤ 
   sorry
 
 /-- **Proposition 4.8**: `Q_n = -iⁿ P_n` for the polynomial `P_n` of Lemma 3.3. -/
-theorem IsRNodes.QPoly_eq (ha : 0 < a) (hn : 1 ≤ n) (hx : IsRNodes a x) :
+theorem IsRNodes.QPoly_eq (ha : 0 < a) (hx : IsRNodes a x) :
     QPoly a n = C (-Complex.I ^ n) * signPoly x (a * Complex.I) := by
   sorry
 
 /-- The optimal prediction measure for `ai` is the measure on `±1` and the zeros of `R_{n-1}` with
 the weights (14). -/
-theorem IsRNodes.isOptimalMeasure_iff (ha : 0 < a) (hn : 1 ≤ n) (hx : IsRNodes a x)
+theorem IsRNodes.isOptimalMeasure_iff (ha : 0 < a) (hx : IsRNodes a x)
     {μ : Measure ℂ} :
     IsOptimalMeasure (polyFun ℂ n) seg (a * Complex.I) μ ↔
       μ = nodeMeasure x (optWeight x (a * Complex.I)) := by
@@ -840,14 +887,15 @@ theorem isExtremalPoly_QPoly_iff (ha : 0 < a) (hn : 1 ≤ n) {p : ℂ → ℂ} :
       p = fun z ↦ (QPoly a n).eval z / (QPoly a n).eval (a * Complex.I) := by
   sorry
 
-/-- **Proposition 4.9**, also for `a = 0`. -/
+/-- **Proposition 4.9**, also for `a ≤ 0`: the maximal modulus at `ai` of a polynomial of degree
+at most `n` bounded by `1` on `[-1, 1]`. -/
 theorem isGreatest_norm_eval_mul_I (a : ℝ) (hn : 1 ≤ n) :
     IsGreatest {M : ℝ | ∃ p : ℂ[X], p.natDegree ≤ n ∧
         (∀ t ∈ Icc (-1 : ℝ) 1, ‖p.eval (t : ℂ)‖ ≤ 1) ∧ M = ‖p.eval (a * Complex.I)‖}
       (√(a ^ 2 + 1) * (|a| + √(a ^ 2 + 1)) ^ (n - 1)) := by
   sorry
 
-/-- p. 452: comparison with the Chebyshev polynomial. -/
+/-- p. 452: how much the maximum at `ai` exceeds the value of the Chebyshev polynomial `T_n`. -/
 theorem sub_norm_eval_T_mul_I (a : ℝ) (hn : 1 ≤ n) :
     √(a ^ 2 + 1) * (|a| + √(a ^ 2 + 1)) ^ (n - 1) - ‖(Chebyshev.T ℂ n).eval (a * Complex.I)‖ =
       (√(a ^ 2 + 1) - |a|) * ‖(Chebyshev.T ℂ (n - 1)).eval (a * Complex.I)‖ := by
@@ -870,7 +918,7 @@ public section
 
 open MeasureTheory Set Polynomial
 
-open scoped ENNReal
+open scoped ENNReal ComplexConjugate
 
 namespace OptPred
 
