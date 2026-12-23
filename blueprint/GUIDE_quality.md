@@ -11,7 +11,7 @@ theorem that another file or the paper uses. Read first `blueprint/GUIDE_impl.md
   not into arbitrary pieces. Name repeated expressions. Prefer lemmas in a general setting (real numbers, inner product spaces) over the special ones. Do not change the mathematical argument.
 * **Q5, names and docstrings.** Every declaration has a docstring, private ones included: one or two short, plain sentences with the mathematical content (not the name again).
   Names follow the conventions of Mathlib. Auxiliary declarations used in one file only are `private`.
-* **Q6, blueprint.** The "Implementation notes" at the end of the `blueprint/M*.md` of your files say what differs from the plan above them, with the final names.
+* **Q6, blueprint.** The "Implementation notes" of what differs from the plan go to the end of `blueprint/M*.md` (section "Implementation notes", final names), not in the Lean files: move there the notes that are now in the module docstrings, and delete the remarks tagged NOTEBOOK from the Lean files (NOTEBOOK.md has them).
 
 No `sorry`, `axiom`, `native_decide`, `nolint`, `set_option` (no `maxHeartbeats`, no linter options). No line over 100 characters. No warnings.
 Commit often on your branch, with the trailer of GUIDE_impl. At the end: `scripts/lbuild OptimalPrediction`, `python3 scripts/check_statements.py scaffold-final .` and a report:
