@@ -10,5 +10,6 @@ public import OptimalPrediction.SeveralVariables
 public import OptimalPrediction.Disc
 public import OptimalPrediction.Nodes
 public import OptimalPrediction.Interval
+public import OptimalPrediction.QPoly
 public import OptimalPrediction.Imaginary
 public import OptimalPrediction.Classical

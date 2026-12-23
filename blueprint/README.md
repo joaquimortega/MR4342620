@@ -12,7 +12,7 @@ The space `ℂ_n[z]` enters only as a finite-dimensional space `V` of continuous
 | M05 | `Disc` | Proposition 2.5 (corrected), non-uniqueness on the disc | M02–M04 |
 | M06 | `Nodes` | Section 3: measures on `n + 1` points, the weights, Lemmas 3.1, 3.3 | M04 |
 | M06 | `Interval` | Section 3: support, Remarks 3.2, 3.4, uniqueness | `Nodes` |
-| M07 | `Imaginary` | Section 4: Lemmas 4.1–4.7, Propositions 4.5, 4.8, 4.9 | M06 |
+| M07 | `QPoly`, `Imaginary` | Section 4: Lemmas 4.1–4.7, Propositions 4.5, 4.8, 4.9 | M06 |
 | M08 | `Classical` | (11), Hoel–Levine, Erdős | M06 |
 
 **Statements that differ from the paper**

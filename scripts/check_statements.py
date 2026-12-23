@@ -58,6 +58,9 @@ def files_at_ref():
 # implementation (each recorded in NOTEBOOK.md, implementation log).
 APPROVED: dict[str, str] = {
     "isPredictionPoly_iff_of_christoffel_eq_top": "six hypotheses removed, not needed",
+    "IsRNodes.eval_QPoly": "hypothesis 1 ≤ n removed: it follows from IsRNodes a x",
+    "IsRNodes.QPoly_eq": "hypothesis 1 ≤ n removed: it follows from IsRNodes a x",
+    "IsRNodes.isOptimalMeasure_iff": "hypothesis 1 ≤ n removed: it follows from IsRNodes a x",
 }
 
 # Statements of the whole target tree, to recognise a declaration moved to another file (for

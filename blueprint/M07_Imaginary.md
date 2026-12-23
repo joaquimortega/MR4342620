@@ -1,4 +1,4 @@
-# M07 — Section 4 (`Imaginary.lean`)
+# M07 — Section 4 (`QPoly.lean`, `Imaginary.lean`)
 Paper: pp. 444–452. Depends on M06 and Mathlib's Chebyshev polynomials (`T`, `U` indexed by `ℤ`, `U_{-1} = 0`). `s = √(a²+1)`.
 
 **Ready proofs** in `scratch/rvC_a.lean`: `chebyshev_pell` (`pell`), `signPoly_one` (`sp1`), `isOptimalMeasure_two` (`opt2`), `eq_of_isRNodes` (`dep`), `isOptimalMeasure_iff` (last example). Copy them.
@@ -21,3 +21,10 @@ Paper: pp. 444–452. Depends on M06 and Mathlib's Chebyshev polynomials (`T`, `
 13. **Proposition 4.9.** `a > 0`: `growth = |Q_n(ai)|` (11), and `growth` is the supremum of `|p(ai)|` over `‖p‖_S ≤ 1` (M01 `growth_eq_iSup_enorm`); attained by `Q_n`. `a < 0`: substitute `p.comp (-X)` in the set. `a = 0`: the value is `1`; `|p(0)| ≤ 1`, attained by `p = 1`.
 15. `eq_of_isRNodes`: at a common zero of `R_{n-1}` for `a ≠ b`, by 2, `T_{n-1} = 0` and `tU_{n-2} = 0`; by the Pell identity `U_{n-2} ≠ 0`, so `t = 0`; but there are at least two interior nodes.
 14. `sub_norm_eval_T_mul_I`: with `α = |a|+s`, `β = |a|-s = -1/α`: `|T_n(ai)| = (αⁿ + βⁿ)/2` (`|β| ≤ 1 ≤ α`, so it is `≥ 0`; for `a < 0` the two terms change places, up to the sign `(-1)ⁿ`), `s = (α-β)/2`, `αβ = -1`; `ring`.
+
+## Implementation notes
+* Files: `QPoly.lean` (degrees one and two, `Q_n`, `R_n`, Lemma 4.3 to Corollary 4.6, Lemma 4.7, the values at `ai`), `Imaginary.lean` (`IsRNodes`, the signs, Proposition 4.8, the optimal measure, symmetry, Proposition 4.9).
+* Degrees one and two and `R_n`, `Q_n` are computed directly. For `n ≥ 1` the points are not taken from the general theorem of Section 3: they are built from the zeros of `R_{n-1}` (`existsUnique_isRNodes`), the values `Q_n(x_k)` (`IsRNodes.eval_QPoly`) give `Q_n = -iⁿ P_n` (`IsRNodes.QPoly_eq`), and Remark 3.4 gives optimality (`IsRNodes.isOptimalMeasure_iff`).
+* The signs of `U_{n-2}` at the zeros of `R_{n-1}` (`IsRNodes.sign_U`) are read off the interval `(cos((i+1)π/(n-1)), cos(iπ/(n-1)))` that contains each zero.
+* `IsRNodes.eval_QPoly`, `IsRNodes.QPoly_eq` and `IsRNodes.isOptimalMeasure_iff` have no hypothesis `1 ≤ n`: it follows from `IsRNodes a x` (`IsNodes.one_le`).
+* `chebyshev_pell` is Mathlib's `Chebyshev.S_sq_add_S_sq` composed with `2X`; the interior indices are `Finset.Ioo 0 (Fin.last n)`.
