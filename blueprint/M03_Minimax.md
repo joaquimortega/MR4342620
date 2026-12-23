@@ -1,0 +1,15 @@
+# M03 — Proposition 2.1 (`Minimax.lean`)
+Paper: pp. 436–437: `f(μ, p) = ∫|p|²dμ` is quasiconcave in `μ`, quasiconvex in `p`, and the minimax theorem applies. We follow this, with the measures replaced by their Gram matrices. Depends on M01 and `Mathlib.Topology.Sion`.
+
+Let `b` be a basis of `V` indexed by `ι = Fin N`, `Γ(x) = gram b δ_x = (conj b_i(x) b_j(x))`, and `Y = convexHull ℝ (Γ '' K)` in `Matrix ι ι 𝕜` (finite dimension over `ℝ`).
+1. `Y` is compact (`IsCompact.convexHull`: `Γ` is continuous and `K` compact), convex, and nonempty if `K` is.
+2. `gram_mem_convexHull`. `gram b μ = ∫ Γ(x) dμ(x)` (entrywise; `Γ` is integrable by M01.8). `Y` is closed and convex, and `Γ(x) ∈ Y` for almost all `x`: `Convex.integral_mem`. For the integral of a matrix-valued function use the space of functions `ι → ι → 𝕜` (`Matrix` has no global norm) and `eval_integral`/`ContinuousLinearMap.integral_comp_comm`. Here `ι` is only finite and `b` need not be a basis.
+3. `exists_gram_eq_of_mem_convexHull`. `G = ∑ w_k Γ(x_k)` with `w_k ≥ 0`, `∑ w_k = 1`, `x_k ∈ K` (`mem_convexHull_iff_exists_fintype`, or `convexHull_eq`); `ν = ∑ w_k δ_{x_k}`.
+4. For `G ∈ Y` and `c : ι → 𝕜` let `F(G, c) = Re(c* G c)`. If `G = gram b μ` and `p = ∑ c_i b_i` then `F(G, c) = ∫|p|²dμ`. `F` is real-linear and continuous in `G`; in `c` it is continuous and convex, because `c ↦ ∫|p|²` is the square of a seminorm (by 3 every `G ∈ Y` is a Gram matrix), or because `|·|²` is convex pointwise.
+5. **Minimax.** `X = {c | p_c(z₀) = 1}`, a convex set. If `X = ∅` both sides of the proposition are `0`. Sion's theorem of Mathlib (`Sion.minimax'`: `⨅ x ∈ X, ⨆ y ∈ Y, f x y = ⨆ y ∈ Y, ⨅ x ∈ X, f x y`) asks compactness of the set of the *infimum*, which here must be `Y`. So apply it to `-F` in `EReal`, with the compact set `Y` for the infimum: `⨅_{G∈Y} ⨆_{c∈X} (-F) = ⨆_{c∈X} ⨅_{G∈Y} (-F)`, i.e. `max_G min_c F = min_c max_G F`. Check the hypotheses in the file: `-F` is lower semicontinuous and quasiconvex in `G`, upper semicontinuous and quasiconcave in `c`.
+6. For fixed `p`: `sup_{G∈Y} F(G, c) = ‖p‖_K²`. `≤`: 3 and M01.7. `≥`: `G = Γ(x)`, `x ∈ K`.
+7. **Conclusion.** `m := min_c ‖p_c‖_K²` (attained, M01.5) equals `sup_{G∈Y} inf_{c∈X} F(G,c)`. The function `G ↦ inf_c F(G,c)` is upper semicontinuous on the compact `Y`, so there is `G₀` with `inf_c F(G₀,c) = m`. By 3, `G₀ = gram b ν`, `ν` with finite support in `K`: `∫|p|²dν ≥ m` for all `p ∈ V`, `p(z₀) = 1`. So `christoffel V ν z₀ ≤ 1/m = growth²` (M01.3, M01.4; `m` can be `0`).
+   Conversely `sqInt μ p ≤ ‖p‖_K²` for every `μ ∈ probOn K`, so `christoffel V μ z₀ ≥ growth²`. This inequality needs neither compactness nor continuity; make it a lemma `growth_sq_le_christoffel`, public.
+   So the infimum is `growth²`, and `ν` is optimal: `iInf_christoffel_eq_growth_sq`, `exists_isOptimalMeasure`.
+   *Shortcut for the existence of `G₀`:* only the inequality `sup inf ≥ m` and compactness are used; one can also take the saddle point form.
+8. `isOptimalMeasure_iff_christoffel_eq`: 7. (If `K = ∅` there are no probability measures on `K`.)
