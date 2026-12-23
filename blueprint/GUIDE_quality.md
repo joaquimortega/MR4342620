@@ -14,5 +14,5 @@ theorem that another file or the paper uses. Read first `blueprint/GUIDE_impl.md
 * **Q6, blueprint.** The "Implementation notes" of what differs from the plan go to the end of `blueprint/M*.md` (section "Implementation notes", final names), not in the Lean files: move there the notes that are now in the module docstrings, and delete the remarks tagged NOTEBOOK from the Lean files (NOTEBOOK.md has them).
 
 No `sorry`, `axiom`, `native_decide`, `nolint`, `set_option` (no `maxHeartbeats`, no linter options). No line over 100 characters. No warnings.
-Commit often on your branch, with the trailer of GUIDE_impl. At the end: `scripts/lbuild OptimalPrediction`, `python3 scripts/check_statements.py scaffold-final .` and a report:
+Commit often on your branch, with the trailer of GUIDE_impl. At the end: `scripts/lbuild OptimalPrediction`, `python3 scripts/check_statements.py scaffold-reviewed .` and a report:
 what changed for each of Q1–Q6, what you looked at and left, results of the last build and of check_statements, and general lemmas that could go to a common library (name, file, one line).
